@@ -1,0 +1,1452 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>School result system</title>
+<meta name="claude:search" content="A result system for a girls' secondary school in Bangladesh with admin and teacher logins. The admin sets up classes, subjects from a ready list, teachers and students; each teacher enters marks only for her own subjects; exams are weighted into a final result. It works out grades, GPA, pass or fail and merit positions and prints mark sheets, tabulation sheets and merit lists in Bangla or English. Includes a full demo school.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f6fb,#070f26);--panel:light-dark(#ffffff,#0f1d3f);--ink:light-dark(#101828,#e9eefb);--muted:light-dark(#5a6478,#9fb0d4);--line:light-dark(#d9dfeb,#24345e);--band:#0b1f4b;--accent:#e0115f;--accent-ink:#fff;--ok:light-dark(#0b7a3e,#5fd394);--bad:light-dark(#c01048,#ff7aa2);--warn:light-dark(#8a5a00,#ffc85c);--field:light-dark(#fff,#0a1633)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hind Siliguri",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.1;margin:0 0 .4em}
+h2{font-size:clamp(24px,3vw,32px)}
+h3{font-size:19px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+.band{background:var(--band);color:#fff}
+.head{display:flex;gap:16px;align-items:flex-end;justify-content:space-between;padding-top:22px;padding-bottom:10px;flex-wrap:wrap}
+.head h1{font-size:clamp(26px,4.2vw,44px);font-weight:700;margin:0}
+.sub{margin:.2em 0 0;color:#c9d4f2}
+.headtools{display:flex;gap:10px;align-items:center}
+.pill{font-size:13px;padding:4px 10px;border-radius:99px;background:rgba(255,255,255,.12);color:#dfe7ff}
+.tabs{display:flex;gap:4px;padding-bottom:0}
+.tabs button{background:transparent;color:#c9d4f2;border:0;border-radius:10px 10px 0 0;padding:10px 16px;min-height:44px;font:inherit;font-weight:600;cursor:pointer;flex:none}
+.tabs button[aria-current=page]{background:var(--bg);color:var(--ink)}
+.scroll{overflow-x:auto}
+main{padding-top:22px;padding-bottom:60px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:18px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr))}
+label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--muted);font-weight:500}
+label.check{flex-direction:row;align-items:center;gap:8px;color:var(--ink);min-height:44px}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:44px;width:100%}
+input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--accent)}
+textarea{min-height:120px}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-offset:1px}
+button{font:inherit;font-weight:600;border-radius:9px;border:0;padding:9px 16px;min-height:44px;cursor:pointer;background:var(--accent);color:var(--accent-ink)}
+button.ghost{background:transparent;color:inherit;border:1px solid currentColor}
+button.plain{background:var(--panel);color:var(--ink);border:1px solid var(--line)}
+button.danger{background:transparent;color:var(--bad);border:1px solid var(--bad)}
+button.small{min-height:36px;padding:5px 11px;font-size:14px}
+.muted{color:var(--muted)}
+.grow{flex:1}
+.note{font-size:14px;color:var(--muted);margin:.4em 0 0}
+.warn{background:light-dark(#fff4d6,#3a2b00);color:var(--warn);border:1px solid currentColor;border-radius:12px;padding:12px 16px;margin-top:16px}
+table{border-collapse:collapse;width:100%}
+th,td{border-bottom:1px solid var(--line);padding:8px;text-align:start;vertical-align:middle}
+th{font-size:14px;color:var(--muted);font-weight:600}
+td.n,th.n{text-align:end;font-variant-numeric:tabular-nums}
+.marks input{min-width:70px;max-width:110px;text-align:end}
+.marks input.bad{border-color:var(--bad);background:light-dark(#ffe7ef,#3b0b1d)}
+.ok{color:var(--ok);font-weight:600}.bad{color:var(--bad);font-weight:600}
+.stats{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));margin-bottom:18px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.stat b{display:block;font-size:clamp(28px,4vw,40px);line-height:1.05}
+.stat span{color:var(--muted);font-size:14px}
+.stat.hi{background:var(--band);color:#fff;border-color:var(--band)}.stat.hi span{color:#c9d4f2}
+.bar{height:8px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;background:var(--accent)}
+.subcard{border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+.subcard .grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,140px),1fr))}
+.parts{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(min(100%,120px),1fr));margin-top:10px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+#overlay{position:fixed;inset:0;background:rgba(5,10,25,.6);z-index:50;display:flex;padding:12px}
+#overlay[hidden]{display:none}
+.ovbox{background:var(--panel);border-radius:14px;flex:1;display:flex;flex-direction:column;padding:12px;gap:8px;max-width:1240px;margin:0 auto}
+.ovbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#ovFrame{flex:1;border:1px solid var(--line);border-radius:8px;background:#fff;width:100%;min-height:60vh}
+.sample{font-size:13px;color:var(--warn)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.narrow{max-width:560px;margin-inline:auto}
+.stackform{display:grid;gap:12px}
+.pills{display:flex;gap:8px;flex-wrap:wrap}
+.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:99px;background:var(--line);color:var(--ink);margin-inline-end:4px;white-space:nowrap}
+.tag.okbg{background:light-dark(#dcf5e6,#0d3b22);color:var(--ok)}
+.ticks{display:grid;gap:0 14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));margin:8px 0 12px}
+.subj td{padding:6px}.subj td:first-child{min-width:170px}.subj .num,.stack .num{max-width:96px}
+.subj tr.more td{background:light-dark(#f6f8fd,#0b1736)}
+td.tight{white-space:nowrap}
+.dash td,.dash th{white-space:nowrap}
+.cellbad{color:var(--bad);font-weight:600;background:light-dark(#fff0f4,#2a0b18)}
+.cellok{color:var(--ok)}
+.cards{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr))}
+.subjcard{margin:0}.prog{list-style:none;padding:0;margin:8px 0 14px;font-size:14px}.prog li{padding:2px 0}
+.tcard .row label{min-width:150px}
+hr{border:0;border-top:1px solid var(--line);margin:18px 0}
+#logoutBtn[hidden]{display:none}
+.headtools .pill[hidden]{display:none}
+.tphoto{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.tpic{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;object-fit:cover;background:var(--bg);color:var(--muted);font-weight:600;flex:none;border:1px solid var(--line)}
+.tpic.big{width:72px;height:72px;font-size:28px}
+.tpic.mid{width:56px;height:56px;font-size:22px}
+.filebtn{display:inline-flex;align-items:center;min-height:36px;cursor:pointer;padding:5px 11px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);font-size:14px}
+.filebtn:focus-within{outline:2px solid var(--accent)}
+
+.brandrow{display:flex;gap:12px;align-items:center}
+#schoolLogo{width:46px;height:auto;background:#fff;border-radius:50%;padding:2px;flex:none}
+#siteLink{color:inherit;font-weight:600;text-decoration:none;margin-right:10px}
+
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="wrap head">
+    <div class="brandrow"><img id="schoolLogo" alt="" width="46" height="49" hidden>
+    <div>
+      <h1 id="schoolTitle">নমুনা বালিকা বিদ্যালয়</h1>
+      <p id="examTitle" class="sub">ফলাফল</p>
+    </div></div>
+    <div class="headtools"><a id="siteLink" href="../index.html" hidden>ওয়েবসাইট</a><span id="who" hidden></span>
+      <span id="saveState" class="pill" hidden>…</span>
+      <button id="langBtn" class="ghost" type="button">English</button>
+      <button id="logoutBtn" class="ghost" type="button" hidden>লগআউট</button>
+    </div>
+  </div>
+  <nav class="wrap tabs scroll" id="tabs" aria-label="Sections"></nav>
+</header>
+<div id="banner" class="wrap"></div>
+<main class="wrap" id="main"><p class="muted">Loading saved data… সংরক্ষিত তথ্য লোড হচ্ছে…</p></main>
+<div id="overlay" hidden>
+  <div class="ovbox">
+    <div class="ovbar"><strong id="ovTitle"></strong><span class="grow"></span><button id="ovPrint" type="button">Print</button><button id="ovClose" class="ghost" type="button">Close</button></div>
+    <p id="ovNote" class="muted"></p>
+    <iframe id="ovFrame" title="Print preview"></iframe>
+  </div>
+</div>
+<script>
+/* Result calculation core for Demo Girls' High School.
+ * Plain functions with no page code, so the same rules can move into the full website later.
+ *
+ * Data shapes
+ *   scale:   [{l:'A+', min:79, gp:5}]  min = lowest percent for that grade (school's own table)
+ *   subject: {id, name, nameBn, full, pass, parts:{w:[full,pass], m:[full,pass], p:[full,pass]},
+ *             group:'' | 'Science' | ..., optional:false, combine:'' }
+ *   student: {id, roll, name, nameBn, section, group, opt: subjectId of her 4th subject}
+ *   marks:   {[subjectId]: {[studentId]: {w, m, p, t, ab}}}   (t used when a subject has no parts)
+ *   opts:    {optOn:true, optDeduct:2}
+ */
+(function (root) {
+  'use strict';
+
+  const PARTS = ['w', 'm', 'p'];
+  const EPS = 1e-9;
+
+  const isNum = v => v !== '' && v !== null && v !== undefined && !isNaN(Number(v));
+  const r2 = x => Math.round((x + EPS) * 100) / 100;
+
+  function hasParts(sub) {
+    return !!sub.parts && PARTS.some(k => sub.parts[k] && isNum(sub.parts[k][0]) && Number(sub.parts[k][0]) > 0);
+  }
+
+  function usedParts(sub) {
+    return hasParts(sub) ? PARTS.filter(k => sub.parts[k] && isNum(sub.parts[k][0]) && Number(sub.parts[k][0]) > 0) : [];
+  }
+
+  /** Subjects that apply to one student: common ones, her group's, and only her chosen 4th subject. */
+  function subjectsFor(student, subjects) {
+    return subjects.filter(s => {
+      if (s.group && s.group !== (student.group || '')) return false;
+      if (s.optional && s.id !== student.opt) return false;
+      return true;
+    });
+  }
+
+  /** Reads one paper's mark entry. Returns {state:'missing'|'absent'|'ok', total, parts}. */
+  function paperMark(sub, entry) {
+    if (!entry) return { state: 'missing' };
+    if (entry.ab) return { state: 'absent', total: 0, parts: {} };
+    const ps = usedParts(sub);
+    if (ps.length) {
+      const parts = {};
+      let total = 0;
+      for (const k of ps) {
+        if (!isNum(entry[k])) return { state: 'missing' };
+        parts[k] = Number(entry[k]);
+        total += parts[k];
+      }
+      return { state: 'ok', total: r2(total), parts };
+    }
+    if (!isNum(entry.t)) return { state: 'missing' };
+    return { state: 'ok', total: Number(entry.t), parts: {} };
+  }
+
+  /** Sorted copy of the grade table, highest band first. */
+  function sortScale(scale) {
+    return (scale || [])
+      .filter(g => g && g.l && isNum(g.min) && isNum(g.gp))
+      .map(g => ({ l: String(g.l), min: Number(g.min), gp: Number(g.gp) }))
+      .sort((a, b) => b.min - a.min);
+  }
+
+  /** Letter and GP for a percentage. Below the lowest band counts as F. */
+  function gradeFor(percent, scale) {
+    for (const g of scale) {
+      if (percent + EPS >= g.min && g.gp > 0) return { l: g.l, gp: g.gp };
+    }
+    return { l: 'F', gp: 0 };
+  }
+
+  /** Overall letter for a GPA: the best band whose GP the GPA reaches. */
+  function letterForGpa(gpa, scale, failed) {
+    if (failed) return 'F';
+    const byGp = scale.filter(g => g.gp > 0).sort((a, b) => b.gp - a.gp);
+    for (const g of byGp) if (gpa + EPS >= g.gp) return g.l;
+    return 'F';
+  }
+
+  /** Groups a student's subjects into grading units. Papers with the same combine code count as one subject. */
+  function unitsFor(subs) {
+    const units = [];
+    const byCode = {};
+    for (const s of subs) {
+      const code = (s.combine || '').trim();
+      if (code) {
+        if (!byCode[code]) {
+          byCode[code] = { key: 'c:' + code, papers: [], optional: !!s.optional };
+          units.push(byCode[code]);
+        }
+        byCode[code].papers.push(s);
+      } else {
+        units.push({ key: 's:' + s.id, papers: [s], optional: !!s.optional });
+      }
+    }
+    return units;
+  }
+
+  /** Works out one grading unit for one student. */
+  function unitResult(unit, studentId, marks, scale) {
+    let full = 0, pass = 0, total = 0, missing = false, absent = false;
+    const partSum = {}, partPass = {}, papers = [];
+    for (const sub of unit.papers) {
+      full += Number(sub.full) || 0;
+      pass += Number(sub.pass) || 0;
+      const pm = paperMark(sub, (marks[sub.id] || {})[studentId]);
+      papers.push({ sub, mark: pm });
+      if (pm.state === 'missing') { missing = true; continue; }
+      if (pm.state === 'absent') { absent = true; continue; }
+      total += pm.total;
+      for (const k of usedParts(sub)) {
+        partSum[k] = (partSum[k] || 0) + pm.parts[k];
+        partPass[k] = (partPass[k] || 0) + (isNum(sub.parts[k][1]) ? Number(sub.parts[k][1]) : 0);
+      }
+    }
+    total = r2(total);
+    const res = { key: unit.key, papers, optional: unit.optional, full, pass, total, missing, absent };
+    if (missing) return Object.assign(res, { state: 'missing', l: '', gp: null, failed: false });
+    const reasons = [];
+    if (absent) reasons.push('absent');
+    if (total + EPS < pass) reasons.push('total');
+    for (const k of Object.keys(partSum)) if (partSum[k] + EPS < partPass[k]) reasons.push(k);
+    const percent = full > 0 ? (total / full) * 100 : 0;
+    res.percent = r2(percent);
+    if (reasons.length) return Object.assign(res, { state: 'fail', l: 'F', gp: 0, failed: true, reasons });
+    const g = gradeFor(percent, scale);
+    if (g.gp === 0) return Object.assign(res, { state: 'fail', l: 'F', gp: 0, failed: true, reasons: ['scale'] });
+    return Object.assign(res, { state: 'ok', l: g.l, gp: g.gp, failed: false, reasons: [] });
+  }
+
+  /** Full result for one student. */
+  function studentResult(student, subjects, marks, scaleIn, opts) {
+    const scale = sortScale(scaleIn);
+    const o = Object.assign({ optOn: true, optDeduct: 2 }, opts || {});
+    const units = unitsFor(subjectsFor(student, subjects)).map(u => unitResult(u, student.id, marks, scale));
+    const comp = units.filter(u => !u.optional || !o.optOn);
+    const opt = units.filter(u => u.optional && o.optOn);
+    const missing = units.some(u => u.state === 'missing');
+    const total = r2(units.reduce((a, u) => a + (u.state === 'missing' ? 0 : u.total), 0));
+    const fullTotal = units.reduce((a, u) => a + u.full, 0);
+    const failedUnits = comp.filter(u => u.failed);
+    const out = { student, units, total, fullTotal, failedCount: failedUnits.length, failedUnits };
+    if (!scale.length) return Object.assign(out, { status: 'noscale', gpa: null, l: '' });
+    if (!comp.length) return Object.assign(out, { status: 'missing', gpa: null, l: '' });
+    if (missing) return Object.assign(out, { status: 'missing', gpa: null, l: '' });
+    if (failedUnits.length) return Object.assign(out, { status: 'fail', gpa: 0, l: 'F' });
+    const maxGp = Math.max(...scale.map(g => g.gp));
+    let sum = comp.reduce((a, u) => a + u.gp, 0);
+    let bonus = 0;
+    for (const u of opt) if (!u.failed && u.gp > o.optDeduct) bonus += u.gp - o.optDeduct;
+    sum += bonus;
+    const gpa = Math.min(maxGp, r2(sum / comp.length));
+    return Object.assign(out, { status: 'pass', gpa, bonus: r2(bonus), l: letterForGpa(gpa, scale, false) });
+  }
+
+  /** Merit order: passed students by GPA, then total marks; failed students after, by fewest failed subjects then total.
+   *  Equal GPA and total share a position. Students with marks missing get no position. */
+  function rank(results) {
+    const ranked = results.filter(r => r.status === 'pass' || r.status === 'fail');
+    ranked.sort((a, b) => {
+      if (a.status !== b.status) return a.status === 'pass' ? -1 : 1;
+      if (a.status === 'pass' && a.gpa !== b.gpa) return b.gpa - a.gpa;
+      if (a.status === 'fail' && a.failedCount !== b.failedCount) return a.failedCount - b.failedCount;
+      if (a.total !== b.total) return b.total - a.total;
+      return (Number(a.student.roll) || 0) - (Number(b.student.roll) || 0);
+    });
+    const pos = new Map();
+    ranked.forEach((r, i) => {
+      const prev = ranked[i - 1];
+      const same = prev && prev.status === r.status && prev.total === r.total &&
+        (r.status === 'pass' ? prev.gpa === r.gpa : prev.failedCount === r.failedCount);
+      pos.set(r.student.id, same ? pos.get(prev.student.id) : i + 1);
+    });
+    return pos;
+  }
+
+  /** Results for a whole class, with class and section positions. */
+  function classResults(students, subjects, marks, scale, opts) {
+    const results = students.map(s => studentResult(s, subjects, marks, scale, opts));
+    const classPos = rank(results);
+    const bySec = {};
+    for (const r of results) (bySec[r.student.section || ''] = bySec[r.student.section || ''] || []).push(r);
+    const secPos = new Map();
+    for (const list of Object.values(bySec)) rank(list).forEach((v, k) => secPos.set(k, v));
+    for (const r of results) {
+      r.classPos = classPos.get(r.student.id) || null;
+      r.sectionPos = secPos.get(r.student.id) || null;
+    }
+    return results;
+  }
+
+  /** Pass rate and subject summary for a list of results. */
+  function summary(results, scaleIn) {
+    const scale = sortScale(scaleIn);
+    const top = scale.length ? scale.slice().sort((a, b) => b.gp - a.gp)[0].l : 'A+';
+    const done = results.filter(r => r.status === 'pass' || r.status === 'fail');
+    const passed = done.filter(r => r.status === 'pass').length;
+    const subj = {};
+    for (const r of results) {
+      for (const u of r.units) {
+        if (u.state === 'missing') continue;
+        const name = u.papers.map(p => p.sub.name).join(' + ');
+        const nameBn = u.papers.map(p => p.sub.nameBn || p.sub.name).join(' + ');
+        const s = subj[u.key] = subj[u.key] || { key: u.key, name, nameBn, appeared: 0, passed: 0, failed: 0, highest: 0, top: 0, full: u.full };
+        s.appeared++;
+        if (u.failed) s.failed++; else s.passed++;
+        if (u.total > s.highest) s.highest = u.total;
+        if (u.l === top) s.top++;
+      }
+    }
+    return {
+      students: results.length,
+      appeared: done.length,
+      incomplete: results.length - done.length,
+      passed,
+      failed: done.length - passed,
+      passRate: done.length ? r2((passed / done.length) * 100) : 0,
+      topCount: results.filter(r => r.status === 'pass' && r.l === top).length,
+      topLetter: top,
+      subjects: Object.values(subj).map(s => Object.assign(s, { rate: s.appeared ? r2((s.passed / s.appeared) * 100) : 0 })),
+    };
+  }
+
+
+  /** Final result marks from several exams. exams: [{id, weight}] (weight in %, only weight > 0 counts).
+   *  marksByExam[examId][subjectId][studentId] = entry. Absent counts as 0 for that exam.
+   *  Returns marks[subjectId][studentId] = weighted entry on the subject's own full marks, or nothing when any counted exam has no mark yet. */
+  function weightedMarks(subjects, marksByExam, exams) {
+    const used = (exams || []).filter(e => Number(e.weight) > 0);
+    const wsum = used.reduce((a, e) => a + Number(e.weight), 0);
+    const out = {};
+    if (!used.length || wsum <= 0) return out;
+    for (const sub of subjects) {
+      const keys = usedParts(sub).length ? usedParts(sub) : ['t'];
+      const ids = new Set();
+      for (const e of used) Object.keys(((marksByExam[e.id] || {})[sub.id]) || {}).forEach(id => ids.add(id));
+      const m = out[sub.id] = {};
+      for (const id of ids) {
+        const acc = {};
+        let ok = true, allAbsent = true;
+        for (const e of used) {
+          const entry = ((marksByExam[e.id] || {})[sub.id] || {})[id];
+          if (!entry) { ok = false; break; }
+          if (!entry.ab) allAbsent = false;
+          for (const k of keys) {
+            const v = entry.ab ? 0 : entry[k];
+            if (!isNum(v)) { ok = false; break; }
+            acc[k] = (acc[k] || 0) + Number(v) * Number(e.weight);
+          }
+          if (!ok) break;
+        }
+        if (!ok) continue;
+        if (allAbsent) { m[id] = { ab: 1 }; continue; }
+        const entry = {};
+        for (const k of keys) entry[k] = r2(acc[k] / wsum);
+        m[id] = entry;
+      }
+    }
+    return out;
+  }
+
+  const api = { weightedMarks, isNum, r2, hasParts, usedParts, subjectsFor, paperMark, sortScale, gradeFor, letterForGpa, unitsFor, unitResult, studentResult, rank, classResults, summary };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.ResultCore = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+/* Subject catalog and demo data for the School result system. */
+{
+'use strict';
+const SUBJECT_CATALOG = [
+  // key, Bangla, English, full, pass, levels, group, optional, combine
+  ['ban1', 'বাংলা ১ম পত্র', 'Bangla 1st Paper', 100, 33, '6-10', '', false, 'BAN'],
+  ['ban2', 'বাংলা ২য় পত্র', 'Bangla 2nd Paper', 100, 33, '6-10', '', false, 'BAN'],
+  ['eng1', 'ইংরেজি ১ম পত্র', 'English 1st Paper', 100, 33, '6-10', '', false, 'ENG'],
+  ['eng2', 'ইংরেজি ২য় পত্র', 'English 2nd Paper', 100, 33, '6-10', '', false, 'ENG'],
+  ['math', 'গণিত', 'Mathematics', 100, 33, '6-10', '', false, ''],
+  ['sci', 'বিজ্ঞান', 'Science', 100, 33, '6-10', '', false, ''],
+  ['bgs', 'বাংলাদেশ ও বিশ্বপরিচয়', 'Bangladesh & Global Studies', 100, 33, '6-10', '', false, ''],
+  ['rel', 'ধর্ম ও নৈতিক শিক্ষা', 'Religion & Moral Education', 100, 33, '6-10', '', false, ''],
+  ['ict', 'তথ্য ও যোগাযোগ প্রযুক্তি', 'ICT', 50, 17, '6-10', '', false, ''],
+  ['agri', 'কৃষিশিক্ষা', 'Agriculture Studies', 100, 33, '6-10', '', false, ''],
+  ['home', 'গার্হস্থ্য বিজ্ঞান', 'Home Science', 100, 33, '6-10', '', false, ''],
+  ['pe', 'শারীরিক শিক্ষা ও স্বাস্থ্য', 'Physical Education & Health', 100, 33, '6-10', '', false, ''],
+  ['work', 'কর্ম ও জীবনমুখী শিক্ষা', 'Work & Life Oriented Education', 100, 33, '6-8', '', false, ''],
+  ['arts', 'চারু ও কারুকলা', 'Arts & Crafts', 100, 33, '6-8', '', false, ''],
+  ['career', 'ক্যারিয়ার শিক্ষা', 'Career Education', 100, 33, '9-10', '', false, ''],
+  ['phy', 'পদার্থবিজ্ঞান', 'Physics', 100, 33, '9-10', 'বিজ্ঞান', false, ''],
+  ['chem', 'রসায়ন', 'Chemistry', 100, 33, '9-10', 'বিজ্ঞান', false, ''],
+  ['bio', 'জীববিজ্ঞান', 'Biology', 100, 33, '9-10', 'বিজ্ঞান', false, ''],
+  ['hmath', 'উচ্চতর গণিত', 'Higher Mathematics', 100, 33, '9-10', 'বিজ্ঞান', true, ''],
+  ['hist', 'বাংলাদেশের ইতিহাস ও বিশ্বসভ্যতা', 'History of Bangladesh & World Civilisation', 100, 33, '9-10', 'মানবিক', false, ''],
+  ['geo', 'ভূগোল ও পরিবেশ', 'Geography & Environment', 100, 33, '9-10', 'মানবিক', false, ''],
+  ['civ', 'পৌরনীতি ও নাগরিকতা', 'Civics & Citizenship', 100, 33, '9-10', 'মানবিক', false, ''],
+  ['eco', 'অর্থনীতি', 'Economics', 100, 33, '9-10', 'মানবিক', false, ''],
+  ['acc', 'হিসাববিজ্ঞান', 'Accounting', 100, 33, '9-10', 'ব্যবসায় শিক্ষা', false, ''],
+  ['fin', 'ফিন্যান্স ও ব্যাংকিং', 'Finance & Banking', 100, 33, '9-10', 'ব্যবসায় শিক্ষা', false, ''],
+  ['bent', 'ব্যবসায় উদ্যোগ', 'Business Entrepreneurship', 100, 33, '9-10', 'ব্যবসায় শিক্ষা', false, ''],
+].map(([key, name, nameEn, full, pass, levels, group, optional, combine]) => {
+  const [a, b] = levels.split('-').map(Number);
+  return { key, name, nameEn, full, pass, min: a, max: b, group, optional, combine };
+});
+const GROUPS = ['বিজ্ঞান', 'মানবিক', 'ব্যবসায় শিক্ষা'];
+const CLASS_NAMES = { 6: ['৬ষ্ঠ শ্রেণি', 'Class 6'], 7: ['৭ম শ্রেণি', 'Class 7'], 8: ['৮ম শ্রেণি', 'Class 8'], 9: ['৯ম শ্রেণি', 'Class 9'], 10: ['১০ম শ্রেণি', 'Class 10'] };
+
+/** Demo school: classes 6 to 10, the school's 13 teachers, 12 or more students in each class, marks for three exams.
+ *  Students and marks are made up so the pages can be tried. All of it can be edited or deleted. */
+function demoData(uid) {
+  let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  // Sample teachers. All names are made up.
+  const T = [
+    ['', 'নমুনা শিক্ষক ১', 'Sample Teacher 1', 'প্রধান শিক্ষক', 'Head Teacher', '', 'teacher1'],
+    ['', 'নমুনা শিক্ষক ২', 'Sample Teacher 2', 'সহকারী শিক্ষক', 'Assistant Teacher', '', 'teacher2'],
+    ['', 'নমুনা শিক্ষক ৩', 'Sample Teacher 3', 'সহকারী শিক্ষক', 'Assistant Teacher', '', 'teacher3'],
+    ['', 'নমুনা শিক্ষক ৪', 'Sample Teacher 4', 'সহকারী শিক্ষক', 'Assistant Teacher', '', 'teacher4'],
+    ['', 'নমুনা শিক্ষক ৫', 'Sample Teacher 5', 'সহকারী শিক্ষক', 'Assistant Teacher', '', 'teacher5'],
+    ['', 'নমুনা শিক্ষক ৬', 'Sample Teacher 6', 'সহকারী শিক্ষক', 'Assistant Teacher', '', 'teacher6'],
+    ['', 'নমুনা শিক্ষক ৭', 'Sample Teacher 7', 'সহকারী শিক্ষক', 'Assistant Teacher', '', 'teacher7'],
+    ['', 'নমুনা শিক্ষক ৮', 'Sample Teacher 8', 'সহকারী শিক্ষক', 'Assistant Teacher', '', 'teacher8'],
+    ['', 'নমুনা শিক্ষক ৯', 'Sample Teacher 9', 'সহকারী শিক্ষক', 'Assistant Teacher', '', 'teacher9'],
+    ['', 'নমুনা শিক্ষক ১০', 'Sample Teacher 10', 'সহকারী শিক্ষক', 'Assistant Teacher', '', 'teacher10'],
+    ['', 'নমুনা শিক্ষক ১১', 'Sample Teacher 11', 'সহকারী শিক্ষক', 'Assistant Teacher', '', 'teacher11'],
+    ['', 'নমুনা শিক্ষক ১২', 'Sample Teacher 12', 'সহকারী শিক্ষক', 'Assistant Teacher', '', 'teacher12'],
+    ['', 'নমুনা শিক্ষক ১৩', 'Sample Teacher 13', 'সহকারী শিক্ষক', 'Assistant Teacher', '', 'teacher13'],
+    ['', 'নমুনা শিক্ষক ১৪', 'Sample Teacher 14', 'সহকারী শিক্ষক', 'Assistant Teacher', '', 'teacher14'],
+  ];
+  const teachers = T.map(([mpo, name, nameEn, designation, designationEn, dob, username], i) => ({ id: 't' + (i + 1), mpo, name, nameEn, designation, designationEn, dob, phone: '', username }));
+  const tid = u => teachers.find(t => t.username === u).id;
+  // sample: which teacher takes which subject, by class level
+  const who = (key, lvl) => ({
+    ban1: 'teacher8', ban2: 'teacher8', eng1: lvl <= 8 ? 'teacher2' : 'teacher1', eng2: lvl <= 8 ? 'teacher2' : 'teacher1',
+    math: 'teacher4', sci: 'teacher4', bgs: 'teacher7', rel: 'teacher5', ict: 'teacher6', agri: 'teacher13', phy: 'teacher4', chem: 'teacher12', bio: 'teacher12', hmath: 'teacher4',
+    hist: 'teacher7', geo: 'teacher7', civ: 'teacher7',
+  }[key] || '');
+  const pick = lvl => lvl <= 8 ? ['ban1', 'ban2', 'eng1', 'eng2', 'math', 'sci', 'bgs', 'rel', 'ict', 'agri']
+    : ['ban1', 'ban2', 'eng1', 'eng2', 'math', 'bgs', 'rel', 'ict', 'phy', 'chem', 'bio', 'hmath', 'hist', 'geo', 'civ', 'agri'];
+  const classes = [6, 7, 8, 9, 10].map(lvl => ({
+    id: 'c' + lvl, level: lvl, name: CLASS_NAMES[lvl][0], nameEn: CLASS_NAMES[lvl][1],
+    sections: lvl === 6 ? ['ক', 'খ'] : ['ক'], hasGroups: lvl >= 9,
+    subjects: pick(lvl).map(k => {
+      const c = SUBJECT_CATALOG.find(x => x.key === k);
+      const optional = c.optional || (lvl >= 9 && k === 'agri');
+      return { id: k, key: k, name: c.name, nameEn: c.nameEn, full: c.full, pass: c.pass, group: lvl >= 9 && k === 'agri' ? 'মানবিক' : c.group, optional, combine: c.combine, parts: {}, teacherId: who(k, lvl) ? tid(who(k, lvl)) : '' };
+    }),
+  }));
+  const FIRST = [['ফাতেমা', 'Fatema'], ['সুমাইয়া', 'Sumaiya'], ['তাসলিমা', 'Taslima'], ['নুসরাত', 'Nusrat'], ['রুমানা', 'Rumana'], ['মরিয়ম', 'Moriyom'], ['সাদিয়া', 'Sadia'], ['জান্নাতুল', 'Jannatul'], ['তানজিলা', 'Tanjila'], ['আফসানা', 'Afsana'], ['মিম', 'Mim'], ['শারমিন', 'Sharmin'], ['রোকেয়া', 'Rokeya'], ['লামিয়া', 'Lamia'], ['হাবিবা', 'Habiba'], ['তামান্না', 'Tamanna'], ['ঐশী', 'Oishi'], ['প্রিয়াংকা', 'Priyanka'], ['মৌমিতা', 'Moumita'], ['ইসরাত', 'Israt']];
+  const LAST = [['আক্তার', 'Akter'], ['খাতুন', 'Khatun'], ['ইসলাম', 'Islam'], ['রহমান', 'Rahman'], ['সুলতানা', 'Sultana'], ['পারভীন', 'Parvin'], ['বিশ্বাস', 'Biswas'], ['মন্ডল', 'Mondal']];
+  const students = {};
+  let n = 0;
+  for (const c of classes) {
+    const list = [];
+    const plan = c.level === 6 ? [['ক', 12], ['খ', 10]] : [['ক', 12]];
+    for (const [sec, cnt] of plan) for (let r = 1; r <= cnt; r++) {
+      const f = FIRST[(n * 7 + r * 3) % FIRST.length], l = LAST[(n * 3 + r) % LAST.length];
+      const group = c.hasGroups ? (r % 3 === 0 ? 'মানবিক' : 'বিজ্ঞান') : '';
+      list.push({ id: 's' + c.level + sec.charCodeAt(0).toString(36) + r, roll: r, name: f[0] + ' ' + l[0], nameEn: f[1] + ' ' + l[1], section: sec, group, opt: c.hasGroups ? (group === 'বিজ্ঞান' ? 'hmath' : 'agri') : '' });
+      n++;
+    }
+    students[c.id] = list;
+  }
+  const exams = [
+    { id: 'e1', name: '১ম সাময়িক পরীক্ষা', nameEn: '1st Terminal Exam', weight: 20, locked: false },
+    { id: 'e2', name: 'অর্ধবার্ষিক পরীক্ষা', nameEn: 'Half-Yearly Exam', weight: 30, locked: false },
+    { id: 'e3', name: 'বার্ষিক পরীক্ষা', nameEn: 'Annual Exam', weight: 50, locked: false },
+  ];
+  const marks = {};
+  const applies = (st, sub) => !(sub.group && sub.group !== st.group) && !(sub.optional && sub.id !== st.opt);
+  for (const e of exams) for (const c of classes) for (const sub of c.subjects) {
+    // In class 10, annual-exam ICT marks are left out for rolls 9 to 12, so the dashboard shows marks still to come
+    const skipIct = e.id === 'e3' && c.level === 10 && sub.key === 'ict';
+    const m = {};
+    for (const st of students[c.id]) {
+      if (!applies(st, sub)) continue;
+      if (skipIct && st.roll >= 9) continue;
+      // one or two weaker students per class, so the demo shows failed subjects too
+      const weak = st.roll === 4 || (st.section === 'খ' && st.roll === 7);
+      const ability = weak ? 0.31 : 0.38 + ((st.roll * 37 + c.level * 11) % 58) / 100;
+      if (rnd() < 0.01) { m[st.id] = { ab: 1 }; continue; }
+      const v = Math.max(0, Math.min(sub.full, Math.round(sub.full * Math.min(0.98, ability + (rnd() - 0.5) * 0.22))));
+      m[st.id] = { t: v };
+    }
+    marks[e.id + '__' + c.id + '__' + sub.id] = m;
+  }
+  const scale = [{ l: 'A+', min: 79, gp: 5 }, { l: 'A', min: 69, gp: 4 }, { l: 'A-', min: 59, gp: 3.5 }, { l: 'B', min: 49, gp: 3 }, { l: 'C', min: 39, gp: 2 }, { l: 'D', min: 33, gp: 1 }];
+  return { teachers, classes, students, exams, marks, scale };
+}
+window.SRP_DATA = { SUBJECT_CATALOG, GROUPS, CLASS_NAMES, demoData };
+}
+
+</script>
+<script>
+/* Two ways to keep data, with the same calls:
+ *  - DemoBackend: this claude.ai page (account database) or, when opened as a file, this browser.
+ *    Logins here only show how the site will work; anyone who can open the page can see the data.
+ *  - ApiBackend: the real website (api.php on the school's hosting). Logins and permissions are checked on the server.
+ * Documents: school/settings, school/exams, school/classes, school/teachers, students/{classId}, marks/{examId}__{classId}__{subjectId}
+ */
+{
+'use strict';
+const clone = v => JSON.parse(JSON.stringify(v));
+
+async function hashPass(pass, salt) {
+  const text = salt + ':' + pass;
+  try {
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+    return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+  } catch {
+    let h = 2166136261; for (let i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return 'f' + (h >>> 0).toString(16);
+  }
+}
+const newSalt = () => Math.random().toString(36).slice(2, 12);
+
+class DemoBackend {
+  constructor() { this.kind = 'local'; this.db = null; this.user = null; this.docs = {}; }
+  async init() {
+    if (typeof window.claude?.use === 'function') {
+      try {
+        const db = await Promise.race([window.claude.use('db'), new Promise(r => setTimeout(() => r(null), 20000))]);
+        if (db) { this.db = db; this.kind = 'db'; }
+      } catch {}
+    }
+    await this.loadDocs();
+    try { const u = JSON.parse(sessionStorage.getItem('srp2:user') || 'null'); if (u) this.user = this.checkUser(u); } catch {}
+  }
+  async loadDocs() {
+    const docs = {};
+    if (this.db) {
+      const timeout = new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 15000));
+      const cols = ['school', 'students', 'marks'];
+      const res = await Promise.race([Promise.all(cols.map(c => this.db.collection(c).get())), timeout]);
+      res.forEach((snap, i) => { for (const d of snap.docs) { const v = d.data(); if (!v || typeof v.path !== 'string' || !('value' in v)) continue; // skips records left by the first trial
+        docs[v.path] = clone(v.value); } });
+    } else {
+      try {
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (k.startsWith('srp2:doc:')) docs[k.slice(9)] = JSON.parse(localStorage.getItem(k));
+        }
+      } catch {}
+    }
+    this.docs = docs;
+  }
+  checkUser(u) {
+    if (u.role === 'admin') return this.docs['school/admin'] ? { role: 'admin', name: 'অ্যাডমিন', teacherId: '' } : null;
+    const t = (this.docs['school/teachers'] || []).find(x => x.id === u.teacherId);
+    return t ? { role: 'teacher', name: t.name, teacherId: t.id } : null;
+  }
+  needsSetup() { return !this.docs['school/admin']; }
+  isDemo() { return !!(this.docs['school/settings'] || {}).demo; }
+  remember() { try { sessionStorage.setItem('srp2:user', JSON.stringify(this.user)); } catch {} }
+  async setup(username, password, demoDocs) {
+    if (!this.needsSetup()) throw new Error('exists');
+    const salt = newSalt();
+    for (const [p, v] of Object.entries(demoDocs || {})) await this.put(p, v);
+    await this.put('school/admin', { username, salt, hash: await hashPass(password, salt) });
+    this.user = { role: 'admin', name: 'অ্যাডমিন', teacherId: '' }; this.remember();
+  }
+  async login(username, password) {
+    const a = this.docs['school/admin'];
+    const un = String(username || '').trim().toLowerCase();
+    if (a && a.username.toLowerCase() === un && await hashPass(password, a.salt) === a.hash) { this.user = { role: 'admin', name: 'অ্যাডমিন', teacherId: '' }; this.remember(); return this.user; }
+    for (const t of this.docs['school/teachers'] || []) {
+      if (t.username && t.username.toLowerCase() === un && t.hash && await hashPass(password, t.salt) === t.hash) { this.user = { role: 'teacher', name: t.name, teacherId: t.id }; this.remember(); return this.user; }
+    }
+    return null;
+  }
+  async logout() { this.user = null; try { sessionStorage.removeItem('srp2:user'); } catch {} }
+  data() {
+    const d = this.docs;
+    const teachers = (d['school/teachers'] || []).map(t => { const c = Object.assign({}, t); c.hasLogin = !!t.hash; delete c.hash; delete c.salt; return c; });
+    const students = {}, marks = {};
+    for (const [p, v] of Object.entries(d)) {
+      if (p.startsWith('students/')) students[p.slice(9)] = clone(v);
+      if (p.startsWith('marks/')) marks[p.slice(6)] = clone(v);
+    }
+    return { settings: clone(d['school/settings'] || {}), exams: clone(d['school/exams'] || []), classes: clone(d['school/classes'] || []), teachers, students, marks };
+  }
+  async put(path, value) {
+    if (path === 'school/teachers') {
+      // keep login details that the page never sees
+      const old = this.docs['school/teachers'] || [];
+      value = value.map(t => { const o = old.find(x => x.id === t.id) || {}; const c = Object.assign({}, t); delete c.hasLogin; if (o.hash && !('hash' in c)) { c.hash = o.hash; c.salt = o.salt; } return c; });
+    }
+    if (value === null) delete this.docs[path]; else this.docs[path] = clone(value);
+    if (this.db) {
+      const id = path.replace('/', '|').split('|');
+      const ref = this.db.doc(id[0] + '/' + id[1].replace(/\//g, '_'));
+      if (value === null) await ref.delete(); else await ref.set({ path, value: clone(value) });
+    } else {
+      if (value === null) localStorage.removeItem('srp2:doc:' + path); else localStorage.setItem('srp2:doc:' + path, JSON.stringify(value));
+    }
+  }
+  async setLogin(teacherId, username, password) {
+    const list = clone(this.docs['school/teachers'] || []);
+    const t = list.find(x => x.id === teacherId); if (!t) return false;
+    const un = String(username || '').trim();
+    const taken = list.some(x => x.id !== teacherId && (x.username || '').toLowerCase() === un.toLowerCase()) || (this.docs['school/admin'] || {}).username?.toLowerCase() === un.toLowerCase();
+    if (!un || taken) return 'taken';
+    t.username = un;
+    if (password) { t.salt = newSalt(); t.hash = await hashPass(password, t.salt); }
+    this.docs['school/teachers'] = list;
+    await this.put('school/teachers', list);
+    return true;
+  }
+  async changeOwnPassword(oldPass, newPass) {
+    if (!this.user) return false;
+    if (this.user.role === 'admin') {
+      const a = clone(this.docs['school/admin']);
+      if (await hashPass(oldPass, a.salt) !== a.hash) return false;
+      a.salt = newSalt(); a.hash = await hashPass(newPass, a.salt); await this.put('school/admin', a); return true;
+    }
+    const list = clone(this.docs['school/teachers'] || []); const t = list.find(x => x.id === this.user.teacherId);
+    if (!t || await hashPass(oldPass, t.salt) !== t.hash) return false;
+    t.salt = newSalt(); t.hash = await hashPass(newPass, t.salt); this.docs['school/teachers'] = list; await this.put('school/teachers', list); return true;
+  }
+}
+
+class ApiBackend {
+  constructor(url) { this.url = url || 'api.php'; this.kind = 'server'; this.user = null; this.state = null; this.setup_ = false; this.demo = false; }
+  async call(action, body) {
+    const r = await fetch(this.url + '?a=' + encodeURIComponent(action), {
+      method: body ? 'POST' : 'GET', credentials: 'same-origin',
+      headers: body ? { 'Content-Type': 'application/json', 'X-CSRF': this.csrf || '' } : {},
+      body: body ? JSON.stringify(body) : undefined,
+    });
+    const j = await r.json().catch(() => ({ ok: false, error: 'bad response' }));
+    if (j.csrf) this.csrf = j.csrf;
+    if (!r.ok || j.ok === false) { const e = new Error(j.error || 'error'); e.code = j.error; throw e; }
+    return j;
+  }
+  async init() { const j = await this.call('status'); this.setup_ = j.needsSetup; this.user = j.user; this.demo = j.demo; if (this.user) await this.refresh(); }
+  async refresh() { this.state = (await this.call('load')).data; }
+  needsSetup() { return this.setup_; }
+  isDemo() { return this.demo; }
+  async setup(username, password, demoDocs) { const j = await this.call('setup', { username, password, docs: demoDocs || {} }); this.user = j.user; this.setup_ = false; this.demo = !!((demoDocs || {})['school/settings'] || {}).demo; await this.refresh(); }
+  async login(username, password) {
+    try { const j = await this.call('login', { username, password }); this.user = j.user; await this.refresh(); return this.user; }
+    catch (e) { if (e.code === 'bad login') return null; throw e; }
+  }
+  async logout() { await this.call('logout', {}).catch(() => {}); this.user = null; }
+  data() { return clone(this.state); }
+  async put(path, value) { await this.call('put', { path, value }); }
+  async setLogin(teacherId, username, password) {
+    try { await this.call('setlogin', { teacherId, username, password }); return true; }
+    catch (e) { if (e.code === 'taken') return 'taken'; throw e; }
+  }
+  async changeOwnPassword(oldPass, newPass) {
+    try { await this.call('password', { old: oldPass, new: newPass }); return true; } catch { return false; }
+  }
+}
+window.SRP_BACKEND = { DemoBackend, ApiBackend };
+}
+
+</script>
+<script>
+{
+'use strict';
+const C = window.ResultCore, DATA = window.SRP_DATA, BK = window.SRP_BACKEND;
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const inArtifact = typeof window.claude?.use === 'function';
+
+/* ---------- words (Bangla first) ---------- */
+const W = {
+  dash: ['ড্যাশবোর্ড', 'Dashboard'], classes: ['শ্রেণি ও বিষয়', 'Classes & subjects'], teachers: ['শিক্ষক', 'Teachers'], students: ['শিক্ষার্থী', 'Students'],
+  exams: ['পরীক্ষা ও নিয়ম', 'Exams & rules'], marks: ['নম্বর এন্ট্রি', 'Mark entry'], results: ['ফলাফল', 'Results'], settings: ['সেটিংস', 'Settings'], mine: ['আমার বিষয়', 'My subjects'],
+  login: ['লগইন', 'Log in'], logout: ['লগআউট', 'Log out'], username: ['ইউজারনেম', 'Username'], password: ['পাসওয়ার্ড', 'Password'], badLogin: ['ইউজারনেম বা পাসওয়ার্ড মেলেনি।', 'Username or password is wrong.'],
+  admin: ['অ্যাডমিন', 'Admin'], teacher: ['শিক্ষক', 'Teacher'], class: ['শ্রেণি', 'Class'], section: ['শাখা', 'Section'], subject: ['বিষয়', 'Subject'], exam: ['পরীক্ষা', 'Exam'],
+  group: ['বিভাগ', 'Group'], roll: ['রোল', 'Roll'], name: ['নাম', 'Name'], nameEn: ['নাম (ইংরেজি)', 'Name (English)'], designation: ['পদবি', 'Designation'], phone: ['মোবাইল', 'Mobile'],
+  full: ['পূর্ণমান', 'Full marks'], pass: ['পাস নম্বর', 'Pass marks'], add: ['যোগ করুন', 'Add'], del: ['মুছুন', 'Delete'], sure: ['আবার চাপুন', 'Click again'], save: ['সংরক্ষণ', 'Save'], edit: ['এডিট', 'Edit'], done: ['ঠিক আছে', 'Done'],
+  none: ['নেই', 'None'], noTeacher: ['শিক্ষক বাছুন', 'Choose teacher'], all: ['সব', 'All'], more: ['বিস্তারিত', 'More'],
+  setupT: ['প্রথমবার চালু করা', 'First start'], setupDemo: ['ডেমো দিয়ে শুরু করুন', 'Start with the demo'],
+  setupDemoText: ['৬ষ্ঠ থেকে ১০ম শ্রেণি, ১৩ জন শিক্ষক, প্রতিটি শ্রেণিতে ১২ বা তার বেশি শিক্ষার্থী আর তিনটি পরীক্ষার নম্বরসহ একটি নমুনা বিদ্যালয় তৈরি হবে। সবকিছু এডিট বা মুছে ফেলা যাবে।', 'Creates a sample school with classes 6 to 10, 13 teachers, 12 or more students per class and marks for three exams. Everything can be edited or deleted.'],
+  setupBlank: ['খালি দিয়ে শুরু করুন', 'Start empty'], setupBlankText: ['অ্যাডমিনের ইউজারনেম ও পাসওয়ার্ড ঠিক করুন। শ্রেণি ৬ষ্ঠ থেকে ১০ম আগে থেকেই থাকবে, বিষয় ও শিক্ষার্থী আপনি যোগ করবেন।', 'Choose the admin username and password. Classes 6 to 10 are added; you add subjects and students.'],
+  demoLogins: ['ডেমো লগইন', 'Demo logins'], demoNote: ['এটি দেখার জন্য ডেমো। আসল ওয়েবসাইটে প্রতিটি শিক্ষক নিজের পাসওয়ার্ডে ঢুকবেন এবং শুধু নিজের বিষয়ের নম্বর দিতে পারবেন।', 'This is a demo for looking around. On the real website each teacher logs in with her own password and can only enter marks for her own subjects.'],
+  pending: ['নম্বর বাকি', 'Marks pending'], complete: ['সম্পন্ন', 'Complete'], entered: ['এন্ট্রি হয়েছে', 'entered'], progress: ['নম্বর এন্ট্রির অবস্থা', 'Mark entry progress'],
+  dashHelp: ['প্রতিটি ঘরে দেখাচ্ছে কতজন শিক্ষার্থীর নম্বর দেওয়া হয়েছে। লাল ঘর মানে নম্বর বাকি।', 'Each cell shows how many students have marks. Red cells still have marks missing.'],
+  statClasses: ['শ্রেণি', 'Classes'], statStudents: ['শিক্ষার্থী', 'Students'], statTeachers: ['শিক্ষক', 'Teachers'], statPending: ['বিষয়ে নম্বর বাকি', 'Subjects pending'],
+  sections: ['শাখা (কমা দিয়ে লিখুন)', 'Sections (comma separated)'], subjectsOf: ['এই শ্রেণির বিষয়', 'Subjects in this class'],
+  addSubjects: ['আরও বিষয় যোগ করুন', 'Add more subjects'], addSubjectsHelp: ['তালিকা থেকে টিক দিন, তালিকায় না থাকলে "অন্যান্য" ঘরে নাম লিখুন।', 'Tick subjects from the list, or type a name under Other.'],
+  other: ['অন্যান্য বিষয়', 'Other subject'], otherPh: ['বিষয়ের নাম', 'Subject name'], addClass: ['নতুন শ্রেণি', 'New class'], className: ['শ্রেণির নাম', 'Class name'],
+  optional: ['৪র্থ বিষয়', '4th subject'], combine: ['একসাথে গ্রেড কোড', 'Combine code'], combineHelp: ['একই কোডের পত্রগুলো (যেমন বাংলা ১ম ও ২য় পত্রে BAN) একসাথে একটি বিষয় হিসেবে গ্রেড পায়।', 'Papers with the same code are graded together as one subject.'],
+  parts: ['লিখিত / বহুনির্বাচনি / ব্যবহারিক আলাদা', 'Written / MCQ / practical split'], partsHelp: ['আলাদা পাস নম্বর থাকলে পূরণ করুন, না হলে খালি রাখুন।', 'Fill only if each part has its own pass mark.'],
+  w: ['লিখিত', 'Written'], m: ['বহুনির্বাচনি', 'MCQ'], p: ['ব্যবহারিক', 'Practical'], partFull: ['পূর্ণমান', 'full'], partPass: ['পাস', 'pass'],
+  allGroups: ['সব বিভাগ', 'All groups'], groupsOn: ['এই শ্রেণিতে বিভাগ আছে (বিজ্ঞান, মানবিক...)', 'This class has groups'],
+  teacherSubjects: ['যে বিষয় পড়ান', 'Teaches'], loginSet: ['লগইন আছে', 'Has login'], loginNone: ['লগইন নেই', 'No login'], newPass: ['নতুন পাসওয়ার্ড', 'New password'],
+  setLogin: ['লগইন ঠিক করুন', 'Set login'], loginSaved: ['লগইন সংরক্ষণ হয়েছে।', 'Login saved.'], taken: ['এই ইউজারনেম আগেই আছে।', 'That username is taken.'],
+  addTeacher: ['শিক্ষক যোগ করুন', 'Add teacher'],
+  mpo: ['এমপিও ইনডেক্স', 'MPO index'], dob: ['জন্ম তারিখ', 'Date of birth'], designationEn: ['পদবি (ইংরেজি)', 'Designation (English)'],
+  photo: ['ছবি', 'Photo'], addPhoto: ['ছবি দিন', 'Add photo'], changePhoto: ['ছবি বদলান', 'Change photo'], removePhoto: ['ছবি সরান', 'Remove photo'], photoBad: ['ছবিটি খোলা গেল না। JPG বা PNG ছবি দিন।', 'That picture could not be opened. Use a JPG or PNG picture.'],
+  addStudent: ['শিক্ষার্থী যোগ করুন', 'Add student'], fourth: ['৪র্থ বিষয়', '4th subject'],
+  paste: ['এক্সেল থেকে তালিকা আনুন', 'Import a list from Excel'], pasteHelp: ['এক্সেলে কলামগুলো এভাবে রাখুন: রোল, নাম, শাখা, বিভাগ। সারিগুলো কপি করে এখানে পেস্ট করুন। একই রোল ও শাখা থাকলে নাম হালনাগাদ হবে।', 'Columns in Excel: roll, name, section, group. Copy the rows and paste here. The same roll and section updates the name.'],
+  addList: ['তালিকা যোগ করুন', 'Add list'], added: ['জন যোগ বা হালনাগাদ হয়েছে', 'added or updated'], dupRoll: ['একই শাখায় একই রোল দুইবার আছে', 'Same roll twice in a section'],
+  examList: ['পরীক্ষাসমূহ', 'Exams'], weight: ['চূড়ান্ত ফলাফলে কত %', '% in final result'], locked: ['নম্বর এন্ট্রি বন্ধ', 'Entry closed'], addExam: ['পরীক্ষা যোগ করুন', 'Add exam'],
+  examHelp: ['প্রতিটি পরীক্ষা চূড়ান্ত ফলাফলে কত শতাংশ যোগ হবে তা লিখুন। ০% দিলে সেই পরীক্ষা শুধু আলাদা ফলাফল হিসেবে থাকবে। মোট ১০০% হতে হবে।', 'Set how much each exam adds to the final result. 0% keeps that exam as a separate result only. The total must be 100%.'],
+  templates: ['দ্রুত বেছে নিন', 'Quick choice'], tplAnnual: ['শুধু বার্ষিক', 'Annual only'], tplHalf: ['অর্ধবার্ষিক + বার্ষিক', 'Half-yearly + annual'], tplThree: ['১ম সাময়িক + অর্ধবার্ষিক + বার্ষিক', '1st term + half-yearly + annual'],
+  tplReplace: ['এতে পরীক্ষার তালিকা বদলে যাবে। আবার চাপুন।', 'This replaces the exam list. Click again.'],
+  totalW: ['মোট', 'Total'], wOk: ['ঠিক আছে', 'OK'], wBad: ['মোট ১০০% হতে হবে', 'Must add up to 100%'], example: ['উদাহরণ', 'Example'],
+  gradeTable: ['গ্রেডিং টেবিল', 'Grading table'], letter: ['লেটার গ্রেড', 'Letter grade'], minPct: ['সর্বনিম্ন নম্বর (%)', 'From %'], gp: ['জিপি', 'GP'], addGrade: ['গ্রেড যোগ করুন', 'Add grade'],
+  scaleHelp: ['বিষয়ের নম্বর পূর্ণমানের শতকরা হিসেবে ধরা হয়। পাস নম্বরের কম পেলে বা অনুপস্থিত থাকলে F।', 'Marks are counted as a percent of full marks. Below the pass mark, or absent, is F.'],
+  scaleEmpty: ['গ্রেডিং টেবিল খালি। "পরীক্ষা ও নিয়ম" পাতায় বিদ্যালয়ের গ্রেড যোগ করুন।', 'The grading table is empty. Add the school\'s grades under Exams & rules.'],
+  scaleSample: ['গ্রেডিং টেবিলটি নমুনা। শুধু ৭৯, ৬৯ ও ৫৯ বিদ্যালয়ের দেওয়া। বাকি সারি ও জিপি বিদ্যালয়ের টেবিল অনুযায়ী বদলে নিন।', 'The grading table is a sample. Only 79, 69 and 59 come from the school. Replace the rest and the GP values.'],
+  optRule: ['৪র্থ বিষয়ের নিয়ম', '4th subject rule'], optOn: ['৪র্থ বিষয়ের জিপি থেকে বাদ দেওয়ার পর বাকিটুকু জিপিএ-তে যোগ হবে', 'Add the 4th subject GP above the deduction'], optDeduct: ['বাদ যাবে', 'Deduct'],
+  school: ['বিদ্যালয়ের তথ্য', 'School details'], schoolBn: ['বিদ্যালয়ের নাম', 'School name'], schoolEn: ['বিদ্যালয়ের নাম (ইংরেজি)', 'School name (English)'], addrBn: ['ঠিকানা', 'Address'], addrEn: ['ঠিকানা (ইংরেজি)', 'Address (English)'], eiin: ['ইআইআইএন', 'EIIN'], estd: ['স্থাপিত', 'Established'], year: ['শিক্ষাবর্ষ', 'Year'],
+  myPass: ['আমার পাসওয়ার্ড বদলান', 'Change my password'], oldPass: ['বর্তমান পাসওয়ার্ড', 'Current password'], passChanged: ['পাসওয়ার্ড বদলেছে।', 'Password changed.'], passWrong: ['বর্তমান পাসওয়ার্ড মেলেনি।', 'Current password is wrong.'],
+  backup: ['ব্যাকআপ', 'Backup'], backupShow: ['ব্যাকআপ লেখা দেখুন', 'Show backup text'], backupSave: ['ব্যাকআপ ফাইল সংরক্ষণ', 'Save backup file'], copy: ['কপি', 'Copy'], copied: ['কপি হয়েছে।', 'Copied.'],
+  restore: ['ব্যাকআপ থেকে ফেরত আনুন', 'Restore from backup'], restoreHelp: ['ব্যাকআপ ফাইল বেছে নিন বা লেখা পেস্ট করুন। এতে বর্তমান সব তথ্য বদলে যাবে। লগইনগুলো যেমন আছে তেমনই থাকবে।', 'Choose a backup file or paste its text. This replaces all current data. Logins stay as they are.'],
+  restoreBtn: ['এই ব্যাকআপ দিয়ে বদলান', 'Replace with this backup'], badBackup: ['এটি এই সিস্টেমের ব্যাকআপ নয়।', 'Not a backup from this system.'],
+  absent: ['অনুপস্থিত', 'Absent'], obtained: ['প্রাপ্ত নম্বর', 'Marks'], grade: ['গ্রেড', 'Grade'], total: ['মোট', 'Total'], over: ['পূর্ণমানের বেশি', 'More than full marks'],
+  enterHelp: ['নিচে যেতে Enter চাপুন। লেখার সাথে সাথে সংরক্ষণ হয়।', 'Press Enter to move down. Marks save as you type.'],
+  closedNote: ['এই পরীক্ষার নম্বর এন্ট্রি বন্ধ করা আছে। পরিবর্তনের জন্য অ্যাডমিনের সাথে কথা বলুন।', 'Mark entry for this exam is closed. Ask the admin to change marks.'],
+  noSubjects: ['আপনার নামে এখনো কোনো বিষয় দেওয়া হয়নি। অ্যাডমিন "শ্রেণি ও বিষয়" পাতায় শিক্ষক বেছে দিলে এখানে দেখাবে।', 'No subjects are assigned to you yet.'],
+  noStudents: ['এখানে এখনো কোনো শিক্ষার্থী নেই।', 'No students here yet.'], open: ['নম্বর দিন', 'Enter marks'], back: ['ফিরে যান', 'Back'],
+  final: ['চূড়ান্ত ফলাফল (সব পরীক্ষা মিলিয়ে)', 'Final result (all exams combined)'], finalShort: ['চূড়ান্ত', 'Final'],
+  gpa: ['জিপিএ', 'GPA'], result: ['ফলাফল', 'Result'], pos: ['মেধাস্থান', 'Position'], classPos: ['শ্রেণিতে মেধাস্থান', 'Class position'], secPos: ['শাখায় মেধাস্থান', 'Section position'],
+  passed: ['উত্তীর্ণ', 'Passed'], failed: ['অনুত্তীর্ণ', 'Failed'], incomplete: ['নম্বর বাকি', 'Marks missing'], failedSubs: ['অকৃতকার্য বিষয়', 'Failed subjects'],
+  passRate: ['পাসের হার', 'Pass rate'], appeared: ['ফলাফল প্রস্তুত', 'Results ready'], subjectSummary: ['বিষয়ভিত্তিক সারাংশ', 'Subject summary'], highest: ['সর্বোচ্চ', 'Highest'],
+  printSheets: ['মার্কশিট প্রিন্ট', 'Print mark sheets'], printTab: ['টেবুলেশন শিট', 'Tabulation sheet'], printMerit: ['মেধা তালিকা', 'Merit list'], sheet: ['মার্কশিট', 'Mark sheet'],
+  print: ['প্রিন্ট', 'Print'], close: ['বন্ধ', 'Close'], saveFile: ['প্রিন্টের ফাইল সংরক্ষণ', 'Save printable file'],
+  printNoteFile: ['এই পাতা থেকে প্রিন্ট করলে একটি ফাইল সংরক্ষণ হবে। ফাইলটি খুললে প্রিন্টের জানালা আসবে। A4 কাগজ ব্যবহার করুন।', 'Printing here saves a file. Open it to print. Use A4 paper.'],
+  printNoteDirect: ['A4 কাগজ ব্যবহার করুন। টেবুলেশন শিটের জন্য Landscape বেছে নিন।', 'Use A4 paper. Choose landscape for the tabulation sheet.'],
+  printNoFile: ['এই ভিউতে প্রিন্ট করা যাচ্ছে না। কম্পিউটারে পাতাটি খুলুন।', 'Printing is not available here. Open this page on a computer.'],
+  transcript: ['একাডেমিক ট্রান্সক্রিপ্ট', 'Academic Transcript'], tabulation: ['টেবুলেশন শিট', 'Tabulation Sheet'], merit: ['মেধা তালিকা', 'Merit List'], sl: ['ক্রম', 'SL'], totalMarks: ['মোট নম্বর', 'Total marks'], range: ['নম্বর', 'Marks'],
+  ctSign: ['শ্রেণি শিক্ষকের স্বাক্ষর', "Class teacher's signature"], htSign: ['প্রধান শিক্ষকের স্বাক্ষর', "Head teacher's signature"], gSign: ['অভিভাবকের স্বাক্ষর', "Guardian's signature"],
+  incompleteNote: ['জন শিক্ষার্থীর নম্বর বাকি, তাদের মেধাস্থান দেওয়া হয়নি।', 'students have marks missing and get no position.'],
+  weightBadNote: ['চূড়ান্ত ফলাফলের হিসাবে পরীক্ষাগুলোর মোট শতাংশ ১০০ নয়। "পরীক্ষা ও নিয়ম" পাতায় ঠিক করুন।', 'Exam percentages do not add up to 100. Fix them under Exams & rules.'],
+  savedOnline: ['আপনার অ্যাকাউন্টে সংরক্ষিত', 'Saved to your account'], savedServer: ['সংরক্ষিত', 'Saved'], savedLocal: ['এই ব্রাউজারে সংরক্ষিত', 'Saved in this browser'], saving: ['সংরক্ষণ হচ্ছে…', 'Saving…'], saveFail: ['সংরক্ষণ হয়নি, সংযোগ দেখুন', 'Not saved, check connection'],
+  loadFail: ['তথ্য লোড হয়নি। পাতাটি রিলোড করুন। কিছুই বদলানো হয়নি।', 'Data could not be loaded. Reload the page. Nothing was changed.'],
+  reasonW: ['লিখিত', 'written'], reasonM: ['বহুনির্বাচনি', 'MCQ'], reasonP: ['ব্যবহারিক', 'practical'], teacherCol: ['শিক্ষক', 'Teacher'], students_: ['শিক্ষার্থী', 'Students'],
+};
+let lang = 'bn';
+try { lang = localStorage.getItem('srp2:lang') || 'bn'; } catch {}
+const tr = k => (W[k] ? W[k][lang === 'bn' ? 0 : 1] : k);
+const BD = '০১২৩৪৫৬৭৮৯';
+const dg = v => lang === 'bn' ? String(v).replace(/[0-9]/g, d => BD[d]) : String(v);
+const fmt = n => n === null || n === undefined || n === '' ? '—' : dg(Number.isInteger(Number(n)) ? Number(n) : Number(n).toFixed(2).replace(/0$/, ''));
+const fgpa = n => n === null || n === undefined ? '—' : dg(Number(n).toFixed(2));
+const nm = o => !o ? '' : (lang === 'en' && o.nameEn) ? o.nameEn : (o.name || o.nameEn || '');
+
+/* ---------- state ---------- */
+// The school's logo, printed at the top of mark sheets, tabulation sheets and merit lists.
+const LOGO = '';
+const DEFAULTS = { schoolBn: 'নমুনা বালিকা বিদ্যালয়', schoolEn: "Demo Girls' High School", addrBn: '', addrEn: '', eiin: '', estd: '', year: 2026, scale: [], scaleSample: false, optOn: true, optDeduct: 2, demo: false };
+let B = null; // backend
+let D = { settings: Object.assign({}, DEFAULTS), exams: [], classes: [], teachers: [], students: {}, marks: {} };
+let UI = { tab: '', cid: '', sec: '', sid: '', eid: '', rsec: '', reid: 'final', open: '', subOpen: '' };
+try { Object.assign(UI, JSON.parse(localStorage.getItem('srp2:ui') || '{}')); } catch {}
+const saveUI = () => { try { localStorage.setItem('srp2:ui', JSON.stringify(UI)); } catch {} };
+
+const Save = {
+  timers: {}, pending: 0, failed: false,
+  value(path) {
+    const [col, id] = [path.slice(0, path.indexOf('/')), path.slice(path.indexOf('/') + 1)];
+    if (path === 'school/settings') return D.settings;
+    if (path === 'school/exams') return D.exams;
+    if (path === 'school/classes') return D.classes;
+    if (path === 'school/teachers') return D.teachers;
+    if (col === 'students') return D.students[id] || null;
+    if (col === 'marks') return D.marks[id] || null;
+    return null;
+  },
+  later(path, wait = 600) { clearTimeout(this.timers[path]); pill('saving'); this.timers[path] = setTimeout(() => this.write(path), wait); },
+  async write(path) {
+    delete this.timers[path]; this.pending++;
+    try { const v = this.value(path); await B.put(path, v === null ? null : JSON.parse(JSON.stringify(v))); this.failed = false; }
+    catch (e) { console.error(e); this.failed = true; }
+    this.pending--;
+    if (!this.pending && !Object.keys(this.timers).length) pill(this.failed ? 'fail' : 'saved');
+  },
+};
+function pill(state) {
+  const el = $('#saveState'); if (!el) return;
+  el.hidden = !B || !B.user;
+  el.textContent = state === 'saving' ? tr('saving') : state === 'fail' ? tr('saveFail') : tr(B.kind === 'db' ? 'savedOnline' : B.kind === 'server' ? 'savedServer' : 'savedLocal');
+}
+
+/* ---------- helpers ---------- */
+const isAdmin = () => B.user && B.user.role === 'admin';
+const cls = id => D.classes.find(c => c.id === id);
+const teacher = id => D.teachers.find(t => t.id === id);
+const roster = cid => (D.students[cid] = D.students[cid] || []);
+const mkey = (eid, cid, sid) => eid + '__' + cid + '__' + sid;
+const sortSt = list => list.slice().sort((a, b) => String(a.section).localeCompare(String(b.section), 'bn') || (Number(a.roll) || 0) - (Number(b.roll) || 0));
+const splitList = s => String(s || '').split(/[,،;]/).map(x => x.trim()).filter(Boolean);
+const applies = (st, sub) => C.subjectsFor(st, [sub]).length > 0;
+const examName = e => !e ? '' : (lang === 'en' && e.nameEn) ? e.nameEn : e.name;
+const opts = () => ({ optOn: !!D.settings.optOn, optDeduct: Number(D.settings.optDeduct) || 0 });
+const weightTotal = () => D.exams.reduce((a, e) => a + (Number(e.weight) || 0), 0);
+function armDelete(btn, msg) {
+  if (btn.dataset.armed) return true;
+  btn.dataset.armed = '1'; const old = btn.textContent; btn.textContent = msg || tr('sure');
+  setTimeout(() => { if (btn.isConnected) { delete btn.dataset.armed; btn.textContent = old; } }, 3500);
+  return false;
+}
+function progressOf(eid, c, sub) {
+  const list = roster(c.id).filter(s => applies(s, sub));
+  const m = D.marks[mkey(eid, c.id, sub.id)] || {};
+  const done = list.filter(s => C.paperMark(sub, m[s.id]).state !== 'missing').length;
+  return { done, n: list.length };
+}
+function marksForExam(eid, c) { const o = {}; for (const s of c.subjects) o[s.id] = D.marks[mkey(eid, c.id, s.id)] || {}; return o; }
+function finalMarks(c) {
+  const byExam = {}; for (const e of D.exams) byExam[e.id] = marksForExam(e.id, c);
+  return C.weightedMarks(c.subjects, byExam, D.exams);
+}
+function compute(c, eid) {
+  const marks = eid === 'final' ? finalMarks(c) : marksForExam(eid, c);
+  return C.classResults(roster(c.id), c.subjects, marks, D.settings.scale, opts());
+}
+function unitName(u) {
+  return u.papers.map(p => nm(p.sub)).join(' + ');
+}
+function reasonText(u) { return (u.reasons || []).filter(x => x !== 'total' && x !== 'scale').map(x => x === 'absent' ? tr('absent') : tr('reason' + x.toUpperCase())).join(', '); }
+const sel = (key, items, cur, extra = '') => `<select data-ui="${key}" ${extra}>${items.map(([v, t]) => `<option value="${esc(v)}" ${String(v) === String(cur) ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select>`;
+
+/* ---------- layout ---------- */
+const ADMIN_TABS = ['dash', 'classes', 'teachers', 'students', 'exams', 'marks', 'results', 'settings'];
+const TEACHER_TABS = ['mine', 'settings'];
+function render() {
+  const head = $('#schoolTitle');
+  head.textContent = lang === 'bn' ? (D.settings.schoolBn || DEFAULTS.schoolBn) : (D.settings.schoolEn || DEFAULTS.schoolEn);
+  $('#langBtn').textContent = lang === 'bn' ? 'English' : 'বাংলা';
+  const lg = $('#schoolLogo'); if (lg && LOGO && !lg.src) { lg.src = LOGO; lg.hidden = false; }
+  const sl = $('#siteLink'); if (sl) { sl.hidden = !/\/result-system\//.test(location.pathname); sl.textContent = lang === 'bn' ? '← ওয়েবসাইট' : '← Website'; }
+  document.documentElement.lang = lang;
+  if (!B.user) {
+    $('#tabs').innerHTML = ''; $('#who').textContent = ''; $('#logoutBtn').hidden = true; $('#banner').innerHTML = ''; pill();
+    $('#examTitle').textContent = tr('results');
+    $('#main').innerHTML = B.needsSetup() ? vFirst() : vLogin();
+    return;
+  }
+  const tabs = isAdmin() ? ADMIN_TABS : TEACHER_TABS;
+  if (!tabs.includes(UI.tab)) UI.tab = tabs[0];
+  ensureUI(); saveUI();
+  $('#examTitle').textContent = isAdmin() ? tr('admin') : tr('teacher') + ' · ' + B.user.name;
+  $('#who').textContent = '';
+  $('#logoutBtn').hidden = false; $('#logoutBtn').textContent = tr('logout');
+  $('#tabs').innerHTML = tabs.map(t => `<button type="button" data-tab="${t}" ${UI.tab === t ? 'aria-current="page"' : ''}>${tr(t)}</button>`).join('');
+  let ban = '';
+  if (isAdmin() && !C.sortScale(D.settings.scale).length) ban = `<div class="warn">${tr('scaleEmpty')}</div>`;
+  else if (isAdmin() && D.settings.scaleSample) ban = `<div class="warn">${tr('scaleSample')}</div>`;
+  $('#banner').innerHTML = ban;
+  pill(Save.failed ? 'fail' : 'saved');
+  const v = { dash: vDash, classes: vClasses, teachers: vTeachers, students: vStudents, exams: vExams, marks: vMarksAdmin, results: vResults, settings: vSettings, mine: vMine }[UI.tab];
+  $('#main').innerHTML = v();
+  refreshMarkRows();
+}
+function ensureUI() {
+  if (!cls(UI.cid)) UI.cid = D.classes[0] ? D.classes[0].id : '';
+  const c = cls(UI.cid);
+  if (c && UI.sec && !c.sections.includes(UI.sec)) UI.sec = '';
+  if (c && !UI.sec) UI.sec = c.sections[0] || '';
+  if (c && !c.subjects.find(s => s.id === UI.sid)) UI.sid = c.subjects[0] ? c.subjects[0].id : '';
+  if (c && UI.rsec && !c.sections.includes(UI.rsec)) UI.rsec = '';
+  if (!D.exams.find(e => e.id === UI.eid)) UI.eid = D.exams.length ? D.exams[D.exams.length - 1].id : '';
+  if (UI.reid !== 'final' && !D.exams.find(e => e.id === UI.reid)) UI.reid = 'final';
+}
+
+/* ---------- login and first start ---------- */
+function vLogin() {
+  const demo = B.isDemo();
+  return `<section class="panel narrow"><h2>${tr('login')}</h2><form id="loginForm" class="stackform">
+    <label>${tr('username')}<input id="lu" autocomplete="username" autocapitalize="none" required></label>
+    <label>${tr('password')}<input id="lp" type="password" autocomplete="current-password" required></label>
+    <button type="submit">${tr('login')}</button><p id="loginMsg" class="bad" role="alert"></p></form></section>
+    ${demo ? `<section class="panel narrow"><h3>${tr('demoLogins')}</h3><p class="note">${tr('demoNote')}</p>
+    <div class="actions"><button type="button" class="plain" data-act="demoLogin" data-u="admin" data-p="admin123">${tr('admin')}: admin / admin123</button>
+    ${D.teachers.filter(t => t.username).slice(0, 4).map(t => `<button type="button" class="plain" data-act="demoLogin" data-u="${esc(t.username)}" data-p="1234">${esc(nm(t))}: ${esc(t.username)} / 1234</button>`).join('')}</div>
+    <p class="note">${lang === 'bn' ? 'সব নমুনা শিক্ষকের পাসওয়ার্ড ১২৩৪। ইউজারনেম "শিক্ষক" পাতায় আছে।' : 'All sample teachers use 1234. Usernames are on the Teachers page.'}</p></section>` : ''}`;
+}
+function vFirst() {
+  return `<section class="panel narrow"><h2>${tr('setupT')}</h2>
+  <h3>${tr('setupDemo')}</h3><p>${tr('setupDemoText')}</p><p><button type="button" data-act="startDemo">${tr('setupDemo')}</button></p>
+  <hr><h3>${tr('setupBlank')}</h3><p class="note">${tr('setupBlankText')}</p>
+  <form id="setupForm" class="stackform"><label>${tr('username')}<input id="su" autocapitalize="none" required minlength="3"></label><label>${tr('password')}<input id="sp" type="password" required minlength="6" autocomplete="new-password"></label><button type="submit" class="plain">${tr('setupBlank')}</button></form></section>`;
+}
+
+/* ---------- admin: dashboard ---------- */
+function vDash() {
+  const nSt = D.classes.reduce((a, c) => a + roster(c.id).length, 0);
+  let pendingCount = 0;
+  const exams = D.exams;
+  const rows = D.classes.map(c => c.subjects.map(s => {
+    const cells = exams.map(e => { const p = progressOf(e.id, c, s); if (p.done < p.n) pendingCount++; return `<td class="n ${p.done < p.n ? 'cellbad' : 'cellok'}">${dg(p.done)}/${dg(p.n)}</td>`; }).join('');
+    const t = teacher(s.teacherId);
+    return `<tr><td>${esc(nm(c))}</td><td>${esc(nm(s))}</td><td>${t ? esc(nm(t)) : `<span class="bad">${tr('none')}</span>`}</td>${cells}</tr>`;
+  }).join('')).join('');
+  const stat = (v, k, hi) => `<div class="stat ${hi ? 'hi' : ''}"><b>${v}</b><span>${k}</span></div>`;
+  return `<div class="stats">${stat(dg(pendingCount), tr('statPending'), true)}${stat(dg(D.classes.length), tr('statClasses'))}${stat(dg(nSt), tr('statStudents'))}${stat(dg(D.teachers.length), tr('statTeachers'))}</div>
+  <section class="panel"><h2>${tr('progress')}</h2><p class="note">${tr('dashHelp')}</p><div class="scroll"><table class="dash"><thead><tr><th>${tr('class')}</th><th>${tr('subject')}</th><th>${tr('teacherCol')}</th>${exams.map(e => `<th class="n">${esc(examName(e))}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div></section>`;
+}
+
+/* ---------- admin: classes and subjects ---------- */
+function vClasses() {
+  const c = cls(UI.cid);
+  const pills = `<div class="pills">${D.classes.map(x => `<button type="button" class="${x.id === UI.cid ? '' : 'plain'}" data-act="pickClass" data-id="${esc(x.id)}">${esc(nm(x))}</button>`).join('')}
+    <button type="button" class="ghost" data-act="addClass">+ ${tr('addClass')}</button></div>`;
+  if (!c) return `<section class="panel">${pills}</section>`;
+  const tOpts = [['', tr('noTeacher')], ...D.teachers.map(t => [t.id, nm(t)])];
+  const lvl = Number(c.level) || 0;
+  const have = new Set(c.subjects.map(s => s.key).filter(Boolean));
+  const avail = DATA.SUBJECT_CATALOG.filter(s => !have.has(s.key) && (!lvl || (lvl >= s.min && lvl <= s.max)));
+  const groups = c.hasGroups ? DATA.GROUPS : [];
+  const row = s => {
+    const open = UI.subOpen === s.id;
+    const pf = (k, i) => `<label>${tr(k)} ${tr(i ? 'partPass' : 'partFull')}<input type="number" step="0.5" inputmode="decimal" data-sub="${esc(s.id)}" data-f="p${k}${i}" value="${esc(s.parts?.[k]?.[i] ?? '')}"></label>`;
+    return `<tr><td><input data-sub="${esc(s.id)}" data-f="name" value="${esc(s.name)}" aria-label="${tr('subject')}"></td>
+      <td class="n"><input class="num" type="number" step="0.5" inputmode="decimal" data-sub="${esc(s.id)}" data-f="full" value="${esc(s.full)}" aria-label="${tr('full')}"></td>
+      <td class="n"><input class="num" type="number" step="0.5" inputmode="decimal" data-sub="${esc(s.id)}" data-f="pass" value="${esc(s.pass)}" aria-label="${tr('pass')}"></td>
+      <td><select data-sub="${esc(s.id)}" data-f="teacherId" aria-label="${tr('teacherCol')}">${tOpts.map(([v, t]) => `<option value="${esc(v)}" ${v === (s.teacherId || '') ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></td>
+      <td class="tight">${s.group ? `<span class="tag">${esc(s.group)}</span>` : ''}${s.optional ? `<span class="tag">${tr('optional')}</span>` : ''}
+      <button type="button" class="plain small" data-act="subMore" data-id="${esc(s.id)}" aria-expanded="${open}">${tr('more')}</button></td></tr>
+      ${open ? `<tr class="more"><td colspan="5"><div class="grid">
+        <label>${tr('nameEn')}<input data-sub="${esc(s.id)}" data-f="nameEn" value="${esc(s.nameEn)}"></label>
+        ${groups.length ? `<label>${tr('group')}<select data-sub="${esc(s.id)}" data-f="group"><option value="">${tr('allGroups')}</option>${groups.map(g => `<option ${g === s.group ? 'selected' : ''}>${esc(g)}</option>`).join('')}</select></label>` : ''}
+        <label>${tr('combine')}<input data-sub="${esc(s.id)}" data-f="combine" value="${esc(s.combine)}"></label>
+        <label class="check"><input type="checkbox" data-sub="${esc(s.id)}" data-f="optional" ${s.optional ? 'checked' : ''}> ${tr('optional')}</label></div>
+        <p class="note">${tr('combineHelp')}</p><p class="note"><b>${tr('parts')}</b>: ${tr('partsHelp')}</p>
+        <div class="parts">${pf('w', 0)}${pf('w', 1)}${pf('m', 0)}${pf('m', 1)}${pf('p', 0)}${pf('p', 1)}</div>
+        <div class="actions"><button type="button" class="danger small" data-act="subDel" data-id="${esc(s.id)}">${tr('del')}</button><button type="button" class="plain small" data-act="subMore" data-id="">${tr('done')}</button></div></td></tr>` : ''}`;
+  };
+  return `<section class="panel">${pills}</section>
+  <section class="panel"><div class="grid"><label>${tr('className')}<input data-cls="${esc(c.id)}" data-f="name" value="${esc(c.name)}"></label>
+    <label>${tr('sections')}<input data-cls="${esc(c.id)}" data-f="sections" value="${esc(c.sections.join(', '))}"></label></div>
+    <label class="check"><input type="checkbox" data-cls="${esc(c.id)}" data-f="hasGroups" ${c.hasGroups ? 'checked' : ''}> ${tr('groupsOn')}</label>
+    <p class="note">${dg(roster(c.id).length)} ${tr('students_')}</p></section>
+  <section class="panel"><h2>${tr('subjectsOf')}</h2><div class="scroll"><table class="subj"><thead><tr><th>${tr('subject')}</th><th class="n">${tr('full')}</th><th class="n">${tr('pass')}</th><th>${tr('teacherCol')}</th><th></th></tr></thead><tbody>
+    ${c.subjects.map(row).join('')}</tbody></table></div></section>
+  <section class="panel"><h3>${tr('addSubjects')}</h3><p class="note">${tr('addSubjectsHelp')}</p>
+    <div class="ticks">${avail.map(s => `<label class="check"><input type="checkbox" data-act="catAdd" data-key="${esc(s.key)}"> ${esc(lang === 'en' ? s.nameEn : s.name)}${s.group ? ` <span class="tag">${esc(s.group)}</span>` : ''}</label>`).join('')}</div>
+    <div class="row"><label class="grow">${tr('other')}<input id="otherSub" placeholder="${tr('otherPh')}"></label><button type="button" data-act="otherAdd">${tr('add')}</button></div></section>
+  <section class="panel"><button type="button" class="danger small" data-act="classDel" data-id="${esc(c.id)}">${nm(c)} ${tr('del')}</button></section>`;
+}
+
+/* ---------- admin: teachers ---------- */
+function teachesList(t) {
+  const out = [];
+  for (const c of D.classes) for (const s of c.subjects) if (s.teacherId === t.id) out.push(nm(c) + ': ' + nm(s));
+  return out;
+}
+const photoImg = (t, size) => t && t.photo && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(t.photo)
+  ? `<img class="tpic ${size}" src="${t.photo}" alt="${esc(nm(t))}">`
+  : `<span class="tpic ${size} blank" aria-hidden="true">${esc((nm(t) || '?').trim().charAt(0))}</span>`;
+/** Shrinks a picture in the browser to at most 240px and keeps it as a small JPEG inside the teacher record. */
+function readPhoto(file) {
+  return new Promise((ok, no) => {
+    if (!file || !/^image\//.test(file.type)) { no(new Error('type')); return; }
+    const url = URL.createObjectURL(file); const img = new Image();
+    img.onload = () => {
+      const k = Math.min(1, 240 / Math.max(img.width, img.height)); const w = Math.max(1, Math.round(img.width * k)), h = Math.max(1, Math.round(img.height * k));
+      const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const g = cv.getContext('2d');
+      g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.drawImage(img, 0, 0, w, h); URL.revokeObjectURL(url);
+      ok(cv.toDataURL('image/jpeg', 0.82));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); no(new Error('decode')); };
+    img.src = url;
+  });
+}
+function vTeachers() {
+  return `<section class="panel"><div class="row"><h2 class="grow">${tr('teachers')}</h2><button type="button" data-act="teacherAdd">${tr('addTeacher')}</button></div></section>
+  ${D.teachers.map(t => { const list = teachesList(t); return `<section class="panel tcard"><div class="tphoto">${photoImg(t, 'big')}
+    <label class="plain small filebtn">${t.photo ? tr('changePhoto') : tr('addPhoto')}<input type="file" accept="image/*" data-photo="${esc(t.id)}" hidden></label>
+    ${t.photo ? `<button type="button" class="plain small" data-act="photoDel" data-id="${esc(t.id)}">${tr('removePhoto')}</button>` : ''}<span class="muted small" id="ph_${esc(t.id)}"></span></div><div class="grid">
+    <label>${tr('name')}<input data-tch="${esc(t.id)}" data-f="name" value="${esc(t.name)}"></label>
+    <label>${tr('nameEn')}<input data-tch="${esc(t.id)}" data-f="nameEn" value="${esc(t.nameEn)}"></label>
+    <label>${tr('designation')}<input data-tch="${esc(t.id)}" data-f="designation" value="${esc(t.designation)}"></label>
+    <label>${tr('designationEn')}<input data-tch="${esc(t.id)}" data-f="designationEn" value="${esc(t.designationEn || '')}"></label>
+    <label>${tr('mpo')}<input data-tch="${esc(t.id)}" data-f="mpo" value="${esc(t.mpo || '')}" autocapitalize="characters"></label>
+    <label>${tr('dob')}<input type="date" data-tch="${esc(t.id)}" data-f="dob" value="${esc(t.dob || '')}"></label>
+    <label>${tr('phone')}<input type="tel" data-tch="${esc(t.id)}" data-f="phone" value="${esc(t.phone)}"></label></div>
+    <p class="note"><b>${tr('teacherSubjects')}:</b> ${list.length ? esc(list.join(' · ')) : tr('none')}</p>
+    <div class="row"><label>${tr('username')}<input id="u_${esc(t.id)}" value="${esc(t.username)}" autocapitalize="none"></label>
+      <label>${tr('newPass')}<input id="p_${esc(t.id)}" type="password" autocomplete="new-password"></label>
+      <button type="button" class="plain" data-act="setLogin" data-id="${esc(t.id)}">${tr('setLogin')}</button>
+      <span class="tag ${t.hasLogin ? 'okbg' : ''}">${t.hasLogin ? tr('loginSet') : tr('loginNone')}</span><span class="muted" id="m_${esc(t.id)}"></span>
+      <span class="grow"></span><button type="button" class="danger small" data-act="teacherDel" data-id="${esc(t.id)}">${tr('del')}</button></div></section>`; }).join('')}`;
+}
+
+/* ---------- admin: students ---------- */
+function vStudents() {
+  const c = cls(UI.cid);
+  if (!c) return `<section class="panel"><p>${tr('noStudents')}</p></section>`;
+  const optSubs = c.subjects.filter(s => s.optional);
+  const list = sortSt(roster(c.id).filter(s => !UI.rsec || s.section === UI.rsec));
+  const seen = {}, dups = new Set();
+  for (const s of roster(c.id)) { const k = s.section + '|' + s.roll; if (seen[k]) dups.add(k); seen[k] = 1; }
+  return `<section class="panel"><div class="row"><label>${tr('class')}${sel('cid', D.classes.map(x => [x.id, nm(x)]), UI.cid)}</label>
+    <label>${tr('section')}${sel('rsec', [['', tr('all')], ...c.sections.map(s => [s, s])], UI.rsec)}</label>
+    <span class="grow"></span><button type="button" data-act="stuAdd">${tr('addStudent')}</button></div></section>
+  <section class="panel"><div class="scroll"><table class="stack"><thead><tr><th>${tr('roll')}</th><th>${tr('name')}</th><th>${tr('nameEn')}</th><th>${tr('section')}</th>${c.hasGroups ? `<th>${tr('group')}</th>` : ''}${optSubs.length ? `<th>${tr('fourth')}</th>` : ''}<th></th></tr></thead><tbody>
+  ${list.map(s => `<tr><td><input class="num" type="number" inputmode="numeric" data-stu="${esc(s.id)}" data-f="roll" value="${esc(s.roll)}" ${dups.has(s.section + '|' + s.roll) ? `class="bad" title="${tr('dupRoll')}"` : ''}></td>
+    <td><input data-stu="${esc(s.id)}" data-f="name" value="${esc(s.name)}"></td><td><input data-stu="${esc(s.id)}" data-f="nameEn" value="${esc(s.nameEn)}"></td>
+    <td><select data-stu="${esc(s.id)}" data-f="section">${c.sections.map(x => `<option ${x === s.section ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select></td>
+    ${c.hasGroups ? `<td><select data-stu="${esc(s.id)}" data-f="group"><option value=""></option>${DATA.GROUPS.map(g => `<option ${g === s.group ? 'selected' : ''}>${esc(g)}</option>`).join('')}</select></td>` : ''}
+    ${optSubs.length ? `<td><select data-stu="${esc(s.id)}" data-f="opt"><option value="">${tr('none')}</option>${optSubs.filter(o => !o.group || o.group === s.group).map(o => `<option value="${esc(o.id)}" ${o.id === s.opt ? 'selected' : ''}>${esc(nm(o))}</option>`).join('')}</select></td>` : ''}
+    <td><button type="button" class="danger small" data-act="stuDel" data-id="${esc(s.id)}">${tr('del')}</button></td></tr>`).join('') || `<tr><td>${tr('noStudents')}</td></tr>`}
+  </tbody></table></div>${dups.size ? `<p class="bad">${tr('dupRoll')}</p>` : ''}</section>
+  <section class="panel"><h3>${tr('paste')}</h3><p class="note">${tr('pasteHelp')}</p><textarea id="paste" placeholder="1&#9;ফাতেমা আক্তার&#9;ক"></textarea><p><button type="button" data-act="stuPaste">${tr('addList')}</button> <span id="pasteMsg" class="muted"></span></p></section>`;
+}
+
+/* ---------- admin: exams and rules ---------- */
+function vExams() {
+  const s = D.settings; const wt = weightTotal();
+  const used = D.exams.filter(e => Number(e.weight) > 0);
+  const ex = used.map((e, i) => ({ e, v: [60, 70, 80, 75][i % 4] }));
+  const exVal = wt > 0 ? C.r2(ex.reduce((a, x) => a + x.v * Number(x.e.weight), 0) / wt) : 0;
+  const exText = ex.map(x => `${esc(examName(x.e))} ${dg(x.v)} × ${dg(x.e.weight)}%`).join(' + ') + ` = ${fmt(exVal)}`;
+  return `<section class="panel"><h2>${tr('examList')}</h2><p class="note">${tr('examHelp')}</p>
+  <div class="actions" style="margin-bottom:12px"><span class="muted">${tr('templates')}:</span>
+    <button type="button" class="plain small" data-act="tpl" data-t="annual">${tr('tplAnnual')}</button><button type="button" class="plain small" data-act="tpl" data-t="half">${tr('tplHalf')}</button><button type="button" class="plain small" data-act="tpl" data-t="three">${tr('tplThree')}</button></div>
+  <div class="scroll"><table class="stack"><thead><tr><th>${tr('exam')}</th><th>${tr('weight')}</th><th>${tr('locked')}</th><th></th></tr></thead><tbody>
+  ${D.exams.map(e => `<tr><td><input data-exam="${esc(e.id)}" data-f="name" value="${esc(e.name)}"></td><td><input class="num" type="number" min="0" max="100" step="1" inputmode="numeric" data-exam="${esc(e.id)}" data-f="weight" value="${esc(e.weight)}"></td>
+    <td><input type="checkbox" data-exam="${esc(e.id)}" data-f="locked" ${e.locked ? 'checked' : ''} aria-label="${tr('locked')}"></td><td><button type="button" class="danger small" data-act="examDel" data-id="${esc(e.id)}">${tr('del')}</button></td></tr>`).join('')}
+  </tbody></table></div>
+  <p class="${wt === 100 ? 'ok' : 'bad'}">${tr('totalW')}: ${dg(wt)}% · ${wt === 100 ? tr('wOk') : tr('wBad')}</p>
+  ${used.length ? `<p class="note">${tr('example')} (${tr('subject')} ১০০ নম্বরের): ${exText}</p>` : ''}
+  <button type="button" data-act="examAdd">${tr('addExam')}</button></section>
+  <section class="panel"><h2>${tr('gradeTable')}</h2><p class="note">${tr('scaleHelp')}</p>
+  <div class="scroll"><table class="stack"><thead><tr><th>${tr('letter')}</th><th>${tr('minPct')}</th><th>${tr('gp')}</th><th></th></tr></thead><tbody>
+  ${s.scale.map((g, i) => `<tr><td><input data-scale="${i}" data-f="l" value="${esc(g.l)}" maxlength="5"></td><td><input class="num" type="number" step="0.01" inputmode="decimal" data-scale="${i}" data-f="min" value="${esc(g.min)}"></td><td><input class="num" type="number" step="0.01" inputmode="decimal" data-scale="${i}" data-f="gp" value="${esc(g.gp)}"></td><td><button type="button" class="danger small" data-act="scaleDel" data-i="${i}">${tr('del')}</button></td></tr>`).join('')}
+  </tbody></table></div><p><button type="button" data-act="scaleAdd">${tr('addGrade')}</button></p></section>
+  <section class="panel"><h2>${tr('optRule')}</h2><label class="check"><input type="checkbox" data-set="optOn" ${s.optOn ? 'checked' : ''}> ${tr('optOn')}</label>
+  <div class="grid"><label>${tr('optDeduct')}<input class="num" type="number" step="0.01" data-set="optDeduct" value="${esc(s.optDeduct)}"></label></div></section>`;
+}
+
+/* ---------- mark entry (admin and teacher) ---------- */
+function markGrid(eid, c, sub, sec) {
+  const e = D.exams.find(x => x.id === eid);
+  const canEdit = isAdmin() || (sub.teacherId === B.user.teacherId && e && !e.locked);
+  const list = sortSt(roster(c.id).filter(s => s.section === sec && applies(s, sub)));
+  const parts = C.usedParts(sub); const cols = parts.length ? parts : ['t'];
+  const mk = D.marks[mkey(eid, c.id, sub.id)] || {};
+  const fullOf = k => k === 't' ? sub.full : sub.parts[k][0];
+  return `<section class="panel"><h3>${esc(nm(c))} · ${esc(nm(sub))} · ${esc(examName(e))}</h3>
+  <p class="note">${tr('full')} ${fmt(sub.full)} · ${tr('pass')} ${fmt(sub.pass)} · <span id="mkCount"></span></p>
+  ${e && e.locked && !isAdmin() ? `<p class="warn">${tr('closedNote')}</p>` : canEdit ? `<p class="note">${tr('enterHelp')}</p>` : ''}
+  <div class="scroll"><table class="marks" data-grid="${esc(eid)}|${esc(c.id)}|${esc(sub.id)}"><thead><tr><th>${tr('roll')}</th><th>${tr('name')}</th>${cols.map(k => `<th class="n">${k === 't' ? tr('obtained') : tr(k)} (${fmt(fullOf(k))})</th>`).join('')}<th>${tr('absent')}</th>${parts.length ? `<th class="n">${tr('total')}</th>` : ''}<th>${tr('grade')}</th></tr></thead><tbody>
+  ${list.map(s => { const en = mk[s.id] || {}; return `<tr data-row="${esc(s.id)}"><td>${fmt(s.roll)}</td><td>${esc(nm(s))}</td>
+    ${cols.map(k => `<td class="n"><input type="number" step="0.5" min="0" max="${esc(fullOf(k))}" inputmode="decimal" data-mk="${esc(s.id)}" data-f="${k}" value="${esc(en[k] ?? '')}" ${en.ab || !canEdit ? 'disabled' : ''} aria-label="${esc(nm(s))}"></td>`).join('')}
+    <td><input type="checkbox" data-mk="${esc(s.id)}" data-f="ab" ${en.ab ? 'checked' : ''} ${canEdit ? '' : 'disabled'} aria-label="${tr('absent')}"></td>${parts.length ? '<td class="n" data-tot></td>' : ''}<td data-gr></td></tr>`; }).join('') || `<tr><td colspan="5">${tr('noStudents')}</td></tr>`}
+  </tbody></table></div></section>`;
+}
+function refreshMarkRows() {
+  const g = document.querySelector('table[data-grid]'); if (!g) return;
+  const [eid, cid, sid] = g.dataset.grid.split('|'); const c = cls(cid); const sub = c && c.subjects.find(s => s.id === sid); if (!sub) return;
+  const mk = D.marks[mkey(eid, cid, sid)] || {}; const scale = C.sortScale(D.settings.scale);
+  let done = 0, n = 0;
+  for (const row of g.querySelectorAll('tr[data-row]')) {
+    n++; const pm = C.paperMark(sub, mk[row.dataset.row]); if (pm.state !== 'missing') done++;
+    const tot = row.querySelector('[data-tot]'); if (tot) tot.textContent = pm.state === 'ok' ? fmt(pm.total) : pm.state === 'absent' ? tr('absent') : '';
+    let gr = '';
+    if (pm.state === 'absent') gr = 'F';
+    else if (pm.state === 'ok' && !sub.combine && scale.length) gr = C.unitResult({ key: 'x', papers: [sub], optional: sub.optional }, row.dataset.row, { [sub.id]: mk }, scale).l;
+    const cell = row.querySelector('[data-gr]'); cell.textContent = gr; cell.className = gr === 'F' ? 'bad' : '';
+  }
+  const cnt = $('#mkCount'); if (cnt) cnt.textContent = `${dg(done)}/${dg(n)} ${tr('entered')}`;
+}
+function vMarksAdmin() {
+  const c = cls(UI.cid);
+  if (!c || !D.exams.length) return `<section class="panel"><p>${tr('noStudents')}</p></section>`;
+  const sub = c.subjects.find(s => s.id === UI.sid);
+  return `<section class="panel"><div class="row">
+    <label>${tr('exam')}${sel('eid', D.exams.map(e => [e.id, examName(e)]), UI.eid)}</label>
+    <label>${tr('class')}${sel('cid', D.classes.map(x => [x.id, nm(x)]), UI.cid)}</label>
+    <label>${tr('section')}${sel('sec', c.sections.map(s => [s, s]), UI.sec)}</label>
+    <label>${tr('subject')}${sel('sid', c.subjects.map(s => [s.id, nm(s)]), UI.sid)}</label></div></section>
+  ${sub ? markGrid(UI.eid, c, sub, UI.sec) : ''}`;
+}
+function vMine() {
+  const mine = [];
+  for (const c of D.classes) for (const s of c.subjects) if (s.teacherId === B.user.teacherId) mine.push([c, s]);
+  if (UI.open) {
+    const [cid, sid] = UI.open.split('|'); const c = cls(cid); const sub = c && c.subjects.find(s => s.id === sid);
+    if (c && sub && sub.teacherId === B.user.teacherId) {
+      if (!c.sections.includes(UI.sec)) UI.sec = c.sections[0];
+      return `<section class="panel"><div class="row"><button type="button" class="plain" data-act="closeMine">← ${tr('back')}</button>
+        <label>${tr('exam')}${sel('eid', D.exams.map(e => [e.id, examName(e) + (e.locked ? ' (' + tr('locked') + ')' : '')]), UI.eid)}</label>
+        ${c.sections.length > 1 ? `<label>${tr('section')}${sel('sec', c.sections.map(s => [s, s]), UI.sec)}</label>` : ''}</div></section>${markGrid(UI.eid, c, sub, UI.sec)}`;
+    }
+    UI.open = '';
+  }
+  const me = teacher(B.user.teacherId);
+  const meHead = me ? `<section class="panel"><div class="row">${photoImg(me, 'mid')}<div class="grow"><h2>${esc(nm(me))}</h2><p class="muted">${esc(lang === 'en' && me.designationEn ? me.designationEn : me.designation || '')}</p></div></div></section>` : '';
+  if (!mine.length) return meHead + `<section class="panel"><p>${tr('noSubjects')}</p></section>`;
+  return meHead + `<div class="cards">${mine.map(([c, s]) => `<section class="panel subjcard"><h3>${esc(nm(s))}</h3><p class="muted">${esc(nm(c))}</p>
+    <ul class="prog">${D.exams.map(e => { const p = progressOf(e.id, c, s); return `<li class="${p.done < p.n ? 'bad' : 'ok'}">${esc(examName(e))}: ${dg(p.done)}/${dg(p.n)}${e.locked ? ' · ' + tr('locked') : ''}</li>`; }).join('')}</ul>
+    <button type="button" data-act="openMine" data-id="${esc(c.id)}|${esc(s.id)}">${tr('open')}</button></section>`).join('')}</div>`;
+}
+
+/* ---------- results ---------- */
+function statusText(r) { return r.status === 'pass' ? `<span class="ok">${tr('passed')}</span>` : r.status === 'fail' ? `<span class="bad">${tr('failed')}</span>` : `<span class="muted">${tr('incomplete')}</span>`; }
+function vResults() {
+  const c = cls(UI.cid); if (!c) return `<section class="panel"><p>${tr('noStudents')}</p></section>`;
+  const head = `<section class="panel"><div class="row">
+    <label>${tr('result')}${sel('reid', [['final', tr('final')], ...D.exams.map(e => [e.id, examName(e)])], UI.reid)}</label>
+    <label>${tr('class')}${sel('cid', D.classes.map(x => [x.id, nm(x)]), UI.cid)}</label>
+    <label>${tr('section')}${sel('rsec', [['', tr('all')], ...c.sections.map(s => [s, s])], UI.rsec)}</label></div>
+    <div class="actions" style="margin-top:12px"><button type="button" data-act="printSheets">${tr('printSheets')}</button><button type="button" class="plain" data-act="printTab">${tr('printTab')}</button><button type="button" class="plain" data-act="printMerit">${tr('printMerit')}</button></div></section>`;
+  if (!C.sortScale(D.settings.scale).length) return head;
+  const res = compute(c, UI.reid).filter(r => !UI.rsec || r.student.section === UI.rsec).sort((a, b) => (a.classPos ?? 1e9) - (b.classPos ?? 1e9) || Number(a.student.roll) - Number(b.student.roll));
+  const sm = C.summary(res, D.settings.scale);
+  const unitNames = {}; for (const r of res) for (const u of r.units) unitNames[u.key] = unitName(u);
+  const stat = (v, k, hi) => `<div class="stat ${hi ? 'hi' : ''}"><b>${v}</b><span>${k}</span></div>`;
+  return head + `${UI.reid === 'final' && weightTotal() !== 100 ? `<div class="warn" style="margin:0 0 18px">${tr('weightBadNote')}</div>` : ''}
+  <div class="stats">${stat(dg(sm.passRate) + '%', tr('passRate'), true)}${stat(dg(sm.passed) + '/' + dg(sm.appeared), tr('passed'))}${stat(dg(sm.topCount), tr('gpa') + ' ' + esc(sm.topLetter))}${stat(dg(sm.failed), tr('failed'))}</div>
+  ${sm.incomplete ? `<div class="warn" style="margin:0 0 18px">${dg(sm.incomplete)} ${tr('incompleteNote')}</div>` : ''}
+  <section class="panel"><div class="scroll"><table class="stack"><thead><tr><th>${tr('classPos')}</th><th>${tr('secPos')}</th><th>${tr('roll')}</th><th>${tr('name')}</th><th>${tr('section')}</th><th class="n">${tr('total')}</th><th class="n">${tr('gpa')}</th><th>${tr('grade')}</th><th>${tr('result')}</th><th>${tr('failedSubs')}</th><th></th></tr></thead><tbody>
+  ${res.map(r => `<tr><td>${r.classPos ? dg(r.classPos) : '—'}</td><td>${r.sectionPos ? dg(r.sectionPos) : '—'}</td><td>${fmt(r.student.roll)}</td><td>${esc(nm(r.student))}</td><td>${esc(r.student.section)}</td><td class="n">${fmt(r.total)}</td><td class="n">${fgpa(r.gpa)}</td><td>${esc(r.l || '—')}</td><td>${statusText(r)}</td>
+    <td>${esc((r.status === 'missing' ? r.units.filter(u => u.state === 'missing') : r.failedUnits).map(unitName).join(', '))}</td>
+    <td><button type="button" class="plain small" data-act="printOne" data-id="${esc(r.student.id)}">${tr('sheet')}</button></td></tr>`).join('') || `<tr><td>${tr('noStudents')}</td></tr>`}
+  </tbody></table></div></section>
+  <section class="panel"><h3>${tr('subjectSummary')}</h3><div class="scroll"><table><thead><tr><th>${tr('subject')}</th><th class="n">${tr('appeared')}</th><th class="n">${tr('passed')}</th><th class="n">${tr('failed')}</th><th>${tr('passRate')}</th><th class="n">${tr('highest')}</th></tr></thead><tbody>
+  ${sm.subjects.map(s => `<tr><td>${esc(unitNames[s.key] || s.name)}</td><td class="n">${dg(s.appeared)}</td><td class="n">${dg(s.passed)}</td><td class="n">${dg(s.failed)}</td><td>${dg(s.rate)}%<div class="bar"><i style="width:${Number(s.rate) || 0}%"></i></div></td><td class="n">${fmt(s.highest)}/${fmt(s.full)}</td></tr>`).join('')}
+  </tbody></table></div></section>`;
+}
+
+/* ---------- settings ---------- */
+function vSettings() {
+  const s = D.settings; const f = k => `<label>${tr(k)}<input data-set="${k}" value="${esc(s[k])}" ${k === 'year' || k === 'estd' ? 'type="number"' : ''}></label>`;
+  return `${isAdmin() ? `<section class="panel"><h2>${tr('school')}</h2><div class="grid">${f('schoolBn')}${f('schoolEn')}${f('addrBn')}${f('addrEn')}${f('eiin')}${f('estd')}${f('year')}</div></section>` : ''}
+  <section class="panel narrow"><h2>${tr('myPass')}</h2><form id="passForm" class="stackform"><label>${tr('oldPass')}<input id="op" type="password" autocomplete="current-password" required></label><label>${tr('newPass')}<input id="np" type="password" autocomplete="new-password" minlength="4" required></label><button type="submit">${tr('save')}</button><p id="passMsg" class="muted" role="status"></p></form></section>
+  ${isAdmin() ? `<section class="panel"><h2>${tr('backup')}</h2><div class="actions"><button type="button" class="plain" data-act="backupShow">${tr('backupShow')}</button><button type="button" class="plain" data-act="backupSave">${tr('backupSave')}</button></div>
+  <textarea id="backupBox" readonly hidden></textarea><p><button type="button" class="plain small" id="copyBackup" data-act="copyBackup" hidden>${tr('copy')}</button> <span id="backupMsg" class="muted"></span></p>
+  <h3>${tr('restore')}</h3><p class="note">${tr('restoreHelp')}</p><input type="file" id="restoreFile" accept=".json,application/json,text/plain"><textarea id="restoreBox"></textarea><p><button type="button" class="danger" data-act="restore">${tr('restoreBtn')}</button> <span id="restoreMsg" class="muted"></span></p></section>` : ''}`;
+}
+
+/* ---------- printing ---------- */
+function printShell(title, body, landscape) {
+  return `<!DOCTYPE html><html lang="${lang}"><head><meta charset="utf-8"><title>${esc(title)}</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&display=swap">
+<style>@page{size:A4 ${landscape ? 'landscape' : 'portrait'};margin:11mm}*{box-sizing:border-box}body{font:13px/1.4 "Hind Siliguri",system-ui,sans-serif;color:#000;margin:0;background:#fff}
+.pg{page-break-after:always;break-after:page;padding:3mm}.pg:last-child{page-break-after:auto;break-after:auto}
+.hd{position:relative;text-align:center;border-bottom:2px solid #0b1f4b;padding-bottom:6px;margin-bottom:10px;min-height:76px}.hd .hlogo{position:absolute;left:0;top:0;width:66px;height:auto}.hd h1{font-size:22px;margin:0;color:#0b1f4b}.hd p{margin:2px 0}.hd h2{font-size:16px;margin:6px 0 0;display:inline-block;border:1.5px solid #0b1f4b;padding:2px 14px;border-radius:4px}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #333;padding:4px 5px;text-align:center}th{background:#e9edf7}td.l,th.l{text-align:left}
+.info{display:grid;grid-template-columns:1fr 1fr;gap:2px 18px;margin-bottom:10px}.info div{border-bottom:1px dotted #888;padding:2px 0}
+.sum{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}.sum div{border:1px solid #333;padding:5px 8px}.sum b{font-size:15px}
+.two{display:grid;grid-template-columns:1fr 175px;gap:10px;align-items:start}.scale td,.scale th{padding:2px 4px;font-size:11px}
+.sig{display:grid;grid-template-columns:repeat(3,1fr);gap:30px;margin-top:44px;text-align:center}.sig div{border-top:1px solid #000;padding-top:4px}
+.f{color:#b0003a;font-weight:700}.small{font-size:11px}.tab th,.tab td{font-size:10.5px;padding:2px 3px}.sample{font-size:10px;color:#7a5600;text-align:center;margin-top:6px}
+</style></head><body>${body}<script>window.addEventListener('load',function(){if(!window.AUTO_PRINT)return;(document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(function(){setTimeout(function(){window.print()},300)})});<\/script></body></html>`;
+}
+function schoolHead(title, extra, eid) {
+  const s = D.settings; const bn = lang === 'bn';
+  const ename = eid === 'final' ? tr('final').split(' (')[0] + ' ' + dg(s.year) : examName(D.exams.find(e => e.id === eid)) + ' ' + dg(s.year);
+  return `<div class="hd"><img class="hlogo" src="${LOGO}" alt=""><h1>${esc(bn ? (s.schoolBn || s.schoolEn) : (s.schoolEn || s.schoolBn))}</h1><p>${esc(bn ? (s.addrBn || s.addrEn) : (s.addrEn || s.addrBn))}</p><p class="small">${[s.estd ? tr('estd') + ': ' + esc(dg(s.estd)) : '', s.eiin ? tr('eiin') + ': ' + esc(dg(s.eiin)) : ''].filter(Boolean).join(' · ')}</p>
+  <p><b>${esc(ename)}</b></p><h2>${esc(title)}</h2>${extra ? `<p>${extra}</p>` : ''}</div>`;
+}
+const sampleLine = () => D.settings.scaleSample ? `<p class="sample">${tr('scaleSample')}</p>` : '';
+function examTotalFor(eid, c, u, stId) {
+  let sum = 0, any = false, ab = false;
+  for (const p of u.papers) { const pm = C.paperMark(p.sub, (D.marks[mkey(eid, c.id, p.sub.id)] || {})[stId]); if (pm.state === 'ok') { sum += pm.total; any = true; } else if (pm.state === 'absent') { ab = true; any = true; } }
+  return any ? (ab && !sum ? 'Ab' : fmt(C.r2(sum))) : '—';
+}
+function sheetFor(r, c, eid) {
+  const st = r.student; const scale = C.sortScale(D.settings.scale);
+  const isFinal = eid === 'final'; const used = D.exams.filter(e => Number(e.weight) > 0);
+  const rows = r.units.map((u, i) => {
+    const examCells = isFinal ? used.map(e => `<td>${examTotalFor(e.id, c, u, st.id)}</td>`).join('') : '';
+    const tot = u.state === 'missing' ? '—' : u.absent ? tr('absent') : fmt(u.total);
+    return `<tr><td>${dg(i + 1)}</td><td class="l">${esc(unitName(u))}${u.optional ? ` <span class="small">(${tr('optional')})</span>` : ''}</td><td>${fmt(u.full)}</td>${examCells}<td><b>${tot}</b></td><td class="${u.failed ? 'f' : ''}">${esc(u.l || '—')}</td><td>${u.gp === null ? '—' : fgpa(u.gp)}</td></tr>`;
+  }).join('');
+  const pos = scale.filter(g => g.gp > 0);
+  const scaleRows = pos.map((g, i) => `<tr><td>${dg(g.min)}–${i ? dg(C.r2(pos[i - 1].min - 0.01)) : dg(100)}</td><td>${esc(g.l)}</td><td>${fgpa(g.gp)}</td></tr>`).join('') + (pos.length ? `<tr><td>&lt; ${dg(pos[pos.length - 1].min)}</td><td>F</td><td>${fgpa(0)}</td></tr>` : '');
+  const res = r.status === 'pass' ? tr('passed') : r.status === 'fail' ? tr('failed') : tr('incomplete');
+  return `<div class="pg">${schoolHead(tr('transcript'), '', eid)}
+  <div class="info"><div>${tr('name')}: <b>${esc(nm(st))}</b></div><div>${tr('roll')}: <b>${fmt(st.roll)}</b></div><div>${tr('class')}: <b>${esc(nm(c))}</b></div>
+  <div>${tr('section')}: <b>${esc(st.section)}</b>${st.group ? ` · ${tr('group')}: <b>${esc(st.group)}</b>` : ''}</div></div>
+  <div class="two"><table><thead><tr><th>${tr('sl')}</th><th class="l">${tr('subject')}</th><th>${tr('full')}</th>${isFinal ? used.map(e => `<th>${esc(examName(e))}<br><span class="small">${dg(e.weight)}%</span></th>`).join('') : ''}<th>${isFinal ? tr('finalShort') : tr('obtained')}</th><th>${tr('grade')}</th><th>${tr('gp')}</th></tr></thead><tbody>${rows}</tbody></table>
+  <table class="scale"><thead><tr><th>${tr('range')}</th><th>${tr('grade')}</th><th>${tr('gp')}</th></tr></thead><tbody>${scaleRows}</tbody></table></div>
+  <div class="sum"><div>${tr('totalMarks')}: <b>${fmt(r.total)}/${fmt(r.fullTotal)}</b></div><div>${tr('gpa')}: <b>${fgpa(r.gpa)}</b></div><div>${tr('letter')}: <b class="${r.status === 'fail' ? 'f' : ''}">${esc(r.l || '—')}</b></div>
+  <div>${tr('result')}: <b class="${r.status === 'fail' ? 'f' : ''}">${res}</b></div><div>${tr('classPos')}: <b>${r.classPos ? dg(r.classPos) : '—'}</b></div><div>${tr('secPos')}: <b>${r.sectionPos ? dg(r.sectionPos) : '—'}</b></div></div>
+  ${r.failedUnits.length ? `<p>${tr('failedSubs')}: ${esc(r.failedUnits.map(u => unitName(u) + (reasonText(u) ? ' (' + reasonText(u) + ')' : '')).join(', '))}</p>` : ''}
+  <div class="sig"><div>${tr('gSign')}</div><div>${tr('ctSign')}</div><div>${tr('htSign')}</div></div>${sampleLine()}</div>`;
+}
+const secLabel = () => UI.rsec ? ` · ${tr('section')}: ${esc(UI.rsec)}` : '';
+function tabulationHtml(c, res) {
+  const units = [], seen = new Set();
+  for (const r of res) for (const u of r.units) if (!seen.has(u.key)) { seen.add(u.key); units.push(u); }
+  const order = new Map(c.subjects.map((s, i) => [s.id, i])); units.sort((a, b) => order.get(a.papers[0].sub.id) - order.get(b.papers[0].sub.id));
+  const list = res.slice().sort((a, b) => String(a.student.section).localeCompare(String(b.student.section), 'bn') || Number(a.student.roll) - Number(b.student.roll));
+  return `<div class="pg">${schoolHead(tr('tabulation'), `${tr('class')}: ${esc(nm(c))}${secLabel()}`, UI.reid)}
+  <table class="tab"><thead><tr><th rowspan="2">${tr('roll')}</th><th rowspan="2" class="l">${tr('name')}</th>${UI.rsec ? '' : `<th rowspan="2">${tr('section')}</th>`}${units.map(u => `<th colspan="2">${esc(unitName(u))}<br><span class="small">${fmt(u.full)}</span></th>`).join('')}<th rowspan="2">${tr('total')}</th><th rowspan="2">${tr('gpa')}</th><th rowspan="2">${tr('grade')}</th><th rowspan="2">${tr('pos')}</th></tr>
+  <tr>${units.map(() => `<th>${tr('range')}</th><th>${tr('grade')}</th>`).join('')}</tr></thead><tbody>
+  ${list.map(r => `<tr><td>${fmt(r.student.roll)}</td><td class="l">${esc(nm(r.student))}</td>${UI.rsec ? '' : `<td>${esc(r.student.section)}</td>`}${units.map(u => { const x = r.units.find(y => y.key === u.key); if (!x) return '<td>—</td><td></td>'; return `<td>${x.state === 'missing' ? '—' : x.absent ? 'Ab' : fmt(x.total)}</td><td class="${x.failed ? 'f' : ''}">${esc(x.l || '')}</td>`; }).join('')}
+    <td><b>${fmt(r.total)}</b></td><td><b>${fgpa(r.gpa)}</b></td><td class="${r.status === 'fail' ? 'f' : ''}">${esc(r.l || '—')}</td><td>${r.classPos ? dg(r.classPos) : '—'}</td></tr>`).join('')}</tbody></table>
+  <div class="sig"><div>${tr('ctSign')}</div><div></div><div>${tr('htSign')}</div></div>${sampleLine()}</div>`;
+}
+function meritHtml(c, res) {
+  const key = UI.rsec ? 'sectionPos' : 'classPos';
+  const list = res.slice().sort((a, b) => (a[key] ?? 1e9) - (b[key] ?? 1e9) || Number(a.student.roll) - Number(b.student.roll));
+  const sm = C.summary(res, D.settings.scale);
+  return `<div class="pg">${schoolHead(tr('merit'), `${tr('class')}: ${esc(nm(c))}${secLabel()}`, UI.reid)}
+  <p>${tr('students_')}: ${dg(sm.students)} · ${tr('passed')}: ${dg(sm.passed)} · ${tr('failed')}: ${dg(sm.failed)} · ${tr('passRate')}: ${dg(sm.passRate)}%</p>
+  <table><thead><tr><th>${tr('pos')}</th><th>${tr('roll')}</th><th class="l">${tr('name')}</th>${UI.rsec ? '' : `<th>${tr('section')}</th>`}<th>${tr('totalMarks')}</th><th>${tr('gpa')}</th><th>${tr('grade')}</th><th>${tr('result')}</th></tr></thead><tbody>
+  ${list.map(r => `<tr><td>${r[key] ? dg(r[key]) : '—'}</td><td>${fmt(r.student.roll)}</td><td class="l">${esc(nm(r.student))}</td>${UI.rsec ? '' : `<td>${esc(r.student.section)}</td>`}<td>${fmt(r.total)}</td><td>${fgpa(r.gpa)}</td><td class="${r.status === 'fail' ? 'f' : ''}">${esc(r.l || '—')}</td><td>${r.status === 'pass' ? tr('passed') : r.status === 'fail' ? tr('failed') : tr('incomplete')}</td></tr>`).join('')}
+  </tbody></table><div class="sig"><div>${tr('ctSign')}</div><div></div><div>${tr('htSign')}</div></div>${sampleLine()}</div>`;
+}
+let printJob = null;
+function openPrint(title, body, filename, landscape) {
+  printJob = { html: printShell(title, body, landscape), filename };
+  $('#ovTitle').textContent = title; $('#ovFrame').srcdoc = printJob.html;
+  $('#ovNote').textContent = inArtifact ? tr('printNoteFile') : tr('printNoteDirect');
+  $('#ovPrint').textContent = inArtifact ? tr('saveFile') : tr('print');
+  $('#ovClose').textContent = tr('close');
+  $('#overlay').hidden = false; $('#ovClose').focus();
+}
+async function doPrint() {
+  if (!printJob) return;
+  if (!inArtifact) { try { $('#ovFrame').contentWindow.focus(); $('#ovFrame').contentWindow.print(); } catch { $('#ovNote').textContent = tr('printNoFile'); } return; }
+  const dl = await window.claude.use('downloads').catch(() => null);
+  if (!dl) { $('#ovNote').textContent = tr('printNoFile'); return; }
+  try { await dl.save({ filename: printJob.filename, data: printJob.html.replace('<body>', '<body><script>window.AUTO_PRINT=1<\/script>') }); } catch { $('#ovNote').textContent = tr('printNoFile'); }
+}
+const slug = s => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'x';
+const classSlug = c => slug(c.nameEn || ('class-' + (c.level || c.id)));
+
+/* ---------- backup ---------- */
+const backupJson = () => JSON.stringify({ app: 'school-result-v2', v: 2, settings: D.settings, exams: D.exams, classes: D.classes, teachers: D.teachers.map(t => { const c = Object.assign({}, t); delete c.hasLogin; return c; }), students: D.students, marks: D.marks }, null, 1);
+async function replaceAll(d) {
+  const old = [...Object.keys(D.students).map(k => 'students/' + k), ...Object.keys(D.marks).map(k => 'marks/' + k)];
+  D.settings = Object.assign({}, DEFAULTS, d.settings || {}); D.exams = d.exams || []; D.classes = d.classes || []; D.students = d.students || {}; D.marks = d.marks || {};
+  const keepLogin = new Map(D.teachers.map(t => [t.id, t]));
+  D.teachers = (d.teachers || []).map(t => Object.assign({}, t, { hasLogin: keepLogin.get(t.id)?.hasLogin || false }));
+  const paths = new Set(['school/settings', 'school/exams', 'school/classes', 'school/teachers', ...old, ...Object.keys(D.students).map(k => 'students/' + k), ...Object.keys(D.marks).map(k => 'marks/' + k)]);
+  for (const p of paths) Save.later(p, 30);
+}
+
+/* ---------- editing ---------- */
+function onField(el, final) {
+  const d = el.dataset; const val = el.type === 'checkbox' ? el.checked : el.value;
+  if (d.set) { D.settings[d.set] = (d.set === 'year' || d.set === 'optDeduct' || d.set === 'estd') ? (val === '' ? '' : Number(val)) : val; Save.later('school/settings'); if (final) render(); return; }
+  if (d.scale !== undefined) { const g = D.settings.scale[Number(d.scale)]; if (!g) return; g[d.f] = d.f === 'l' ? val.trim() : (val === '' ? '' : Number(val)); D.settings.scaleSample = false; Save.later('school/settings'); if (final) render(); return; }
+  if (d.exam) { const e = D.exams.find(x => x.id === d.exam); if (!e) return; e[d.f] = d.f === 'weight' ? (val === '' ? 0 : Number(val)) : val; Save.later('school/exams'); if (final) render(); return; }
+  if (d.cls) {
+    const c = cls(d.cls); if (!c) return;
+    if (d.f === 'sections') {
+      if (!final) return; const nw = splitList(val); if (!nw.length) { el.value = c.sections.join(', '); return; }
+      c.sections.forEach((o, i) => { if (nw[i] && nw[i] !== o) for (const s of roster(c.id)) if (s.section === o) s.section = nw[i]; });
+      c.sections = nw; Save.later('students/' + c.id);
+    } else if (d.f === 'hasGroups') c.hasGroups = val; else c[d.f] = val;
+    Save.later('school/classes'); if (final && d.f !== 'name') render(); return;
+  }
+  if (d.sub) {
+    const c = cls(UI.cid); const s = c && c.subjects.find(x => x.id === d.sub); if (!s) return;
+    const m = /^p([wmp])([01])$/.exec(d.f);
+    if (m) { s.parts = s.parts || {}; const a = s.parts[m[1]] || ['', '']; a[Number(m[2])] = val === '' ? '' : Number(val); s.parts[m[1]] = a; if (a[0] === '' && a[1] === '') delete s.parts[m[1]]; }
+    else if (d.f === 'full' || d.f === 'pass') s[d.f] = val === '' ? 0 : Number(val);
+    else if (d.f === 'optional') s.optional = val;
+    else if (d.f === 'combine') s.combine = val.trim().toUpperCase();
+    else s[d.f] = val;
+    Save.later('school/classes'); if (final && (d.f === 'teacherId' || d.f === 'optional' || d.f === 'group')) render(); return;
+  }
+  if (d.tch) { const t = teacher(d.tch); if (!t) return; t[d.f] = val; Save.later('school/teachers'); return; }
+  if (d.stu) {
+    const st = roster(UI.cid).find(x => x.id === d.stu); if (!st) return;
+    st[d.f] = d.f === 'roll' ? (val === '' ? '' : Number(val)) : val;
+    if (d.f === 'group') { const o = cls(UI.cid).subjects.find(x => x.id === st.opt); if (o && o.group && o.group !== val) st.opt = ''; }
+    Save.later('students/' + UI.cid); if (final && ['section', 'group', 'roll'].includes(d.f)) render(); return;
+  }
+  if (d.mk) {
+    const g = el.closest('table[data-grid]'); const [eid, cid, sid] = g.dataset.grid.split('|');
+    const c = cls(cid); const sub = c.subjects.find(x => x.id === sid); const e = D.exams.find(x => x.id === eid);
+    if (!isAdmin() && (sub.teacherId !== B.user.teacherId || (e && e.locked))) return;
+    const key = mkey(eid, cid, sid); const mk = (D.marks[key] = D.marks[key] || {});
+    const en = mk[d.mk] = Object.assign({}, mk[d.mk] || {});
+    if (d.f === 'ab') { if (val) en.ab = 1; else delete en.ab; el.closest('tr').querySelectorAll('input[type=number]').forEach(i => { i.disabled = !!val; }); }
+    else {
+      const full = d.f === 't' ? Number(sub.full) : Number(sub.parts[d.f][0]);
+      const bad = val !== '' && (Number(val) > full || Number(val) < 0);
+      if (val === '' || bad) delete en[d.f]; else en[d.f] = Number(val);
+      el.classList.toggle('bad', bad); el.title = bad ? tr('over') : '';
+    }
+    if (!Object.keys(en).length) delete mk[d.mk];
+    Save.later('marks/' + key); refreshMarkRows();
+  }
+}
+const FIELD = '#main [data-set],#main [data-scale],#main [data-exam],#main [data-cls],#main [data-sub],#main [data-tch],#main [data-stu],#main [data-mk]';
+document.addEventListener('input', e => { const el = e.target; if (el.matches(FIELD) && el.type !== 'checkbox' && el.tagName !== 'SELECT') onField(el, false); });
+document.addEventListener('change', e => {
+  const el = e.target;
+  if (el.dataset.ui) { UI[el.dataset.ui] = el.value; if (el.dataset.ui === 'cid') { UI.sec = ''; UI.sid = ''; UI.rsec = ''; } render(); return; }
+  if (el.dataset.act === 'catAdd') { ACT.catAdd(el); return; }
+  if (el.dataset.photo && el.files && el.files[0]) {
+    const t = teacher(el.dataset.photo); const msg = $('#ph_' + el.dataset.photo);
+    readPhoto(el.files[0]).then(url => { if (!t) return; t.photo = url; Save.later('school/teachers'); render(); }).catch(() => { if (msg) msg.textContent = tr('photoBad'); });
+    return;
+  }
+  if (el.id === 'restoreFile' && el.files[0]) { el.files[0].text().then(t => { $('#restoreBox').value = t; }); return; }
+  if (el.matches(FIELD)) onField(el, true);
+});
+document.addEventListener('keydown', e => {
+  const el = e.target;
+  if (e.key === 'Enter' && el.dataset && el.dataset.mk && el.type === 'number') {
+    e.preventDefault(); const ins = [...document.querySelectorAll(`input[data-f="${el.dataset.f}"][data-mk]`)];
+    const nx = ins[ins.indexOf(el) + (e.shiftKey ? -1 : 1)]; if (nx) { nx.focus(); nx.select(); }
+  }
+  if (e.key === 'Escape' && !$('#overlay').hidden) $('#overlay').hidden = true;
+});
+document.addEventListener('submit', async e => {
+  e.preventDefault(); const f = e.target;
+  if (f.id === 'loginForm') { const u = await B.login($('#lu').value, $('#lp').value); if (!u) { $('#loginMsg').textContent = tr('badLogin'); return; } await afterLogin(); }
+  if (f.id === 'setupForm') { await B.setup($('#su').value.trim(), $('#sp').value, blankDocs()); await afterLogin(); }
+  if (f.id === 'passForm') { const ok = await B.changeOwnPassword($('#op').value, $('#np').value); $('#passMsg').textContent = ok ? tr('passChanged') : tr('passWrong'); if (ok) f.reset(); }
+});
+async function afterLogin() { UI.tab = ''; UI.open = ''; D = Object.assign({ settings: {} }, B.data()); D.settings = Object.assign({}, DEFAULTS, D.settings); fillSchoolDetails(); render(); window.scrollTo?.(0, 0); }
+function fillSchoolDetails() {
+  const s = D.settings;
+  // the school confirmed the cut-offs 79/69/59/49/39 (one mark of grace), so the demo's table is no longer a sample
+  const std = [[79, 5], [69, 4], [59, 3.5], [49, 3], [39, 2], [33, 1]];
+  if (isAdmin() && s.scaleSample && Array.isArray(s.scale) && s.scale.length === 6 && s.scale.every((g, i) => Number(g.min) === std[i][0] && Number(g.gp) === std[i][1])) { s.scaleSample = false; Save.later('school/settings'); }
+}
+function blankDocs() {
+  const classes = [6, 7, 8, 9, 10].map(l => ({ id: 'c' + l, level: l, name: DATA.CLASS_NAMES[l][0], nameEn: DATA.CLASS_NAMES[l][1], sections: ['ক'], hasGroups: l >= 9, subjects: [] }));
+  return { 'school/settings': Object.assign({}, DEFAULTS), 'school/exams': [{ id: 'e1', name: 'অর্ধবার্ষিক পরীক্ষা', nameEn: 'Half-Yearly Exam', weight: 30, locked: false }, { id: 'e2', name: 'বার্ষিক পরীক্ষা', nameEn: 'Annual Exam', weight: 70, locked: false }], 'school/classes': classes, 'school/teachers': [] };
+}
+async function demoDocs() {
+  const d = DATA.demoData(uid);
+  const docs = { 'school/settings': Object.assign({}, DEFAULTS, { scale: d.scale, scaleSample: false, demo: true }), 'school/exams': d.exams, 'school/classes': d.classes, 'school/teachers': d.teachers };
+  for (const [k, v] of Object.entries(d.students)) docs['students/' + k] = v;
+  for (const [k, v] of Object.entries(d.marks)) docs['marks/' + k] = v;
+  return { docs, teachers: d.teachers };
+}
+
+const TEMPLATES = {
+  annual: [['বার্ষিক পরীক্ষা', 'Annual Exam', 100]],
+  half: [['অর্ধবার্ষিক পরীক্ষা', 'Half-Yearly Exam', 30], ['বার্ষিক পরীক্ষা', 'Annual Exam', 70]],
+  three: [['১ম সাময়িক পরীক্ষা', '1st Terminal Exam', 20], ['অর্ধবার্ষিক পরীক্ষা', 'Half-Yearly Exam', 30], ['বার্ষিক পরীক্ষা', 'Annual Exam', 50]],
+};
+const ACT = {
+  async startDemo(b) {
+    b.disabled = true; const { docs, teachers } = await demoDocs();
+    await B.setup('admin', 'admin123', docs);
+    for (const t of teachers) await B.setLogin(t.id, t.username, '1234');
+    await afterLogin();
+  },
+  async demoLogin(b) { const u = await B.login(b.dataset.u, b.dataset.p); if (u) await afterLogin(); else $('#loginMsg').textContent = tr('badLogin'); },
+  pickClass(b) { UI.cid = b.dataset.id; UI.subOpen = ''; render(); },
+  addClass() { const n = D.classes.length; const c = { id: 'c' + uid(), level: 0, name: (lang === 'bn' ? 'নতুন শ্রেণি ' : 'New class ') + dg(n + 1), nameEn: '', sections: ['ক'], hasGroups: false, subjects: [] }; D.classes.push(c); UI.cid = c.id; Save.later('school/classes'); render(); },
+  classDel(b) { if (!armDelete(b)) return; const c = cls(b.dataset.id); D.classes = D.classes.filter(x => x !== c); delete D.students[c.id]; Save.later('students/' + c.id, 30); for (const k of Object.keys(D.marks)) if (k.split('__')[1] === c.id) { delete D.marks[k]; Save.later('marks/' + k, 30); } Save.later('school/classes'); render(); },
+  subMore(b) { UI.subOpen = b.dataset.id; render(); },
+  subDel(b) { if (!armDelete(b)) return; const c = cls(UI.cid); c.subjects = c.subjects.filter(s => s.id !== b.dataset.id); for (const k of Object.keys(D.marks)) { const [, cc, ss] = k.split('__'); if (cc === c.id && ss === b.dataset.id) { delete D.marks[k]; Save.later('marks/' + k, 30); } } UI.subOpen = ''; Save.later('school/classes'); render(); },
+  catAdd(el) { const c = cls(UI.cid); const s = DATA.SUBJECT_CATALOG.find(x => x.key === el.dataset.key); if (!c || !s) return; const id = c.subjects.some(x => x.id === s.key) ? s.key + uid() : s.key; c.subjects.push({ id, key: s.key, name: s.name, nameEn: s.nameEn, full: s.full, pass: s.pass, group: c.hasGroups ? s.group : '', optional: s.optional, combine: s.combine, parts: {}, teacherId: '' }); Save.later('school/classes'); render(); },
+  otherAdd() { const c = cls(UI.cid); const n = $('#otherSub').value.trim(); if (!n) { $('#otherSub').focus(); return; } c.subjects.push({ id: 'x' + uid(), key: '', name: n, nameEn: '', full: 100, pass: 33, group: '', optional: false, combine: '', parts: {}, teacherId: '' }); Save.later('school/classes'); render(); },
+  teacherAdd() { D.teachers.push({ id: 't' + uid(), mpo: '', name: lang === 'bn' ? 'নতুন শিক্ষক' : 'New teacher', nameEn: '', designation: '', designationEn: '', dob: '', phone: '', photo: '', username: '', hasLogin: false }); Save.later('school/teachers'); render(); },
+  photoDel(b) { const t = teacher(b.dataset.id); if (!t) return; t.photo = ''; Save.later('school/teachers'); render(); },
+  teacherDel(b) { if (!armDelete(b)) return; const id = b.dataset.id; D.teachers = D.teachers.filter(t => t.id !== id); for (const c of D.classes) for (const s of c.subjects) if (s.teacherId === id) s.teacherId = ''; Save.later('school/teachers'); Save.later('school/classes'); render(); },
+  async setLogin(b) {
+    const id = b.dataset.id; const u = $('#u_' + id).value.trim(), p = $('#p_' + id).value; const msg = $('#m_' + id);
+    const t = teacher(id); if (!u || (!p && !t.hasLogin)) { msg.textContent = tr('username') + ' / ' + tr('password'); return; }
+    await Promise.all(Object.keys(Save.timers).map(k => Save.write(k)));
+    const r = await B.setLogin(id, u, p);
+    if (r === 'taken') { msg.textContent = tr('taken'); return; }
+    t.username = u; if (p) t.hasLogin = true; render(); const m2 = $('#m_' + id); if (m2) m2.textContent = tr('loginSaved');
+  },
+  stuAdd() { const c = cls(UI.cid); const sec = UI.rsec || c.sections[0]; const r = roster(c.id); const max = Math.max(0, ...r.filter(s => s.section === sec).map(s => Number(s.roll) || 0)); r.push({ id: 's' + uid(), roll: max + 1, name: '', nameEn: '', section: sec, group: '', opt: '' }); Save.later('students/' + c.id); render(); },
+  stuDel(b) { if (!armDelete(b)) return; D.students[UI.cid] = roster(UI.cid).filter(s => s.id !== b.dataset.id); Save.later('students/' + UI.cid); render(); },
+  stuPaste() {
+    const c = cls(UI.cid); const r = roster(c.id); let n = 0;
+    for (const line of $('#paste').value.split(/\r?\n/)) {
+      const p = line.split(line.includes('\t') ? '\t' : ',').map(x => x.trim()); const roll = Number(String(p[0]).replace(/[০-৯]/g, d => BD.indexOf(d)));
+      if (!p[0] || isNaN(roll)) continue;
+      const sec = p[2] && c.sections.includes(p[2]) ? p[2] : (UI.rsec || c.sections[0]);
+      let st = r.find(s => s.section === sec && Number(s.roll) === roll);
+      if (!st) { st = { id: 's' + uid() + n, roll, name: '', nameEn: '', section: sec, group: '', opt: '' }; r.push(st); }
+      if (p[1]) st.name = p[1]; if (p[3] && c.hasGroups) st.group = p[3]; n++;
+    }
+    Save.later('students/' + c.id); render(); const m = $('#pasteMsg'); if (m) m.textContent = dg(n) + ' ' + tr('added');
+  },
+  tpl(b) {
+    if (D.exams.length && !armDelete(b, tr('tplReplace'))) return;
+    D.exams = TEMPLATES[b.dataset.t].map(([name, nameEn, weight], i) => ({ id: 'e' + uid() + i, name, nameEn, weight, locked: false }));
+    Save.later('school/exams'); render();
+  },
+  examAdd() { D.exams.push({ id: 'e' + uid(), name: lang === 'bn' ? 'নতুন পরীক্ষা' : 'New exam', nameEn: '', weight: 0, locked: false }); Save.later('school/exams'); render(); },
+  examDel(b) { if (!armDelete(b)) return; const id = b.dataset.id; D.exams = D.exams.filter(e => e.id !== id); for (const k of Object.keys(D.marks)) if (k.split('__')[0] === id) { delete D.marks[k]; Save.later('marks/' + k, 30); } Save.later('school/exams'); render(); },
+  scaleAdd() { D.settings.scale.push({ l: '', min: '', gp: '' }); Save.later('school/settings'); render(); },
+  scaleDel(b) { if (!armDelete(b)) return; D.settings.scale.splice(Number(b.dataset.i), 1); D.settings.scaleSample = false; Save.later('school/settings'); render(); },
+  openMine(b) { UI.open = b.dataset.id; render(); },
+  closeMine() { UI.open = ''; render(); },
+  printSheets() { const c = cls(UI.cid); const res = compute(c, UI.reid).filter(r => !UI.rsec || r.student.section === UI.rsec).sort((a, b) => String(a.student.section).localeCompare(String(b.student.section), 'bn') || Number(a.student.roll) - Number(b.student.roll)); openPrint(tr('transcript') + ' · ' + nm(c), res.map(r => sheetFor(r, c, UI.reid)).join(''), `marksheets-${classSlug(c)}.html`, false); },
+  printOne(b) { const c = cls(UI.cid); const r = compute(c, UI.reid).find(x => x.student.id === b.dataset.id); if (r) openPrint(tr('transcript') + ' · ' + nm(r.student), sheetFor(r, c, UI.reid), `marksheet-${classSlug(c)}-roll-${r.student.roll}.html`, false); },
+  printTab() { const c = cls(UI.cid); openPrint(tr('tabulation') + ' · ' + nm(c), tabulationHtml(c, compute(c, UI.reid).filter(r => !UI.rsec || r.student.section === UI.rsec)), `tabulation-${classSlug(c)}.html`, true); },
+  printMerit() { const c = cls(UI.cid); openPrint(tr('merit') + ' · ' + nm(c), meritHtml(c, compute(c, UI.reid).filter(r => !UI.rsec || r.student.section === UI.rsec)), `merit-list-${classSlug(c)}.html`, false); },
+  backupShow() { const b = $('#backupBox'); b.value = backupJson(); b.hidden = false; $('#copyBackup').hidden = false; },
+  copyBackup() { navigator.clipboard.writeText($('#backupBox').value).then(() => { $('#backupMsg').textContent = tr('copied'); }).catch(() => $('#backupBox').select()); },
+  async backupSave() {
+    const name = `school-results-backup-${new Date().toLocaleDateString('en-CA')}.json`;
+    if (inArtifact) { const dl = await window.claude.use('downloads').catch(() => null); if (dl) { try { await dl.save({ filename: name, data: backupJson() }); } catch {} } else ACT.backupShow(); return; }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([backupJson()], { type: 'application/json' })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  },
+  async restore(b) {
+    let d; try { d = JSON.parse($('#restoreBox').value); } catch { d = null; }
+    if (!d || d.app !== 'school-result-v2') { $('#restoreMsg').textContent = tr('badBackup'); return; }
+    if (!armDelete(b)) return; await replaceAll(d); UI.tab = 'dash'; render();
+  },
+};
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-tab]'); if (t) { UI.tab = t.dataset.tab; UI.open = ''; UI.subOpen = ''; render(); window.scrollTo?.(0, 0); return; }
+  const b = e.target.closest('button[data-act]'); if (b && ACT[b.dataset.act]) ACT[b.dataset.act](b);
+});
+$('#langBtn').addEventListener('click', () => { lang = lang === 'bn' ? 'en' : 'bn'; try { localStorage.setItem('srp2:lang', lang); } catch {} render(); });
+$('#logoutBtn').addEventListener('click', async () => { await Promise.all(Object.keys(Save.timers).map(k => Save.write(k))); await B.logout(); render(); });
+$('#ovClose').addEventListener('click', () => { $('#overlay').hidden = true; });
+$('#ovPrint').addEventListener('click', doPrint);
+
+/* ---------- start ---------- */
+(async () => {
+  B = window.SRP_MODE === 'api' ? new BK.ApiBackend(window.SRP_API) : new BK.DemoBackend();
+  try { await B.init(); }
+  catch (e) { console.error(e); $('#main').innerHTML = `<section class="panel"><p class="bad">${tr('loadFail')}</p></section>`; return; }
+  const data = B.data ? (B.user || B.kind !== 'server' ? B.data() : null) : null;
+  if (data) { D = data; D.settings = Object.assign({}, DEFAULTS, D.settings); if (!Array.isArray(D.settings.scale)) D.settings.scale = []; if (B.user) fillSchoolDetails(); }
+  render();
+})();
+}
+
+</script>
+</body>
+</html>
